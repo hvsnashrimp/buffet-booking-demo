@@ -75,26 +75,40 @@ export default function BookingsIndex({ bookings }: Props) {
                     <CardContent>
                         {bookings.data.length === 0 ? (
                             <div className="flex flex-col items-center gap-3 py-12 text-center">
-                                <ClipboardList className="text-muted-foreground size-9" />
+                                <ClipboardList className="size-9 text-muted-foreground" />
                                 <p className="font-medium">No bookings yet</p>
-                                <p className="text-muted-foreground text-sm">
+                                <p className="text-sm text-muted-foreground">
                                     Create the first booking to get started.
                                 </p>
                                 <Button asChild variant="outline">
-                                    <Link href="/bookings/create">Create booking</Link>
+                                    <Link href="/bookings/create">
+                                        Create booking
+                                    </Link>
                                 </Button>
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[760px] text-left text-sm">
-                                    <thead className="text-muted-foreground border-b">
+                                    <thead className="border-b text-muted-foreground">
                                         <tr>
-                                            <th className="px-3 py-3 font-medium">Customer</th>
-                                            <th className="px-3 py-3 font-medium">Booking date</th>
-                                            <th className="px-3 py-3 font-medium">Guests</th>
-                                            <th className="px-3 py-3 font-medium">Package</th>
-                                            <th className="px-3 py-3 font-medium">Payment</th>
-                                            <th className="px-3 py-3 font-medium">Salesperson</th>
+                                            <th className="px-3 py-3 font-medium">
+                                                Customer
+                                            </th>
+                                            <th className="px-3 py-3 font-medium">
+                                                Booking date
+                                            </th>
+                                            <th className="px-3 py-3 font-medium">
+                                                Guests
+                                            </th>
+                                            <th className="px-3 py-3 font-medium">
+                                                Package
+                                            </th>
+                                            <th className="px-3 py-3 font-medium">
+                                                Payment
+                                            </th>
+                                            <th className="px-3 py-3 font-medium">
+                                                Salesperson
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -110,18 +124,25 @@ export default function BookingsIndex({ bookings }: Props) {
                                                     >
                                                         {booking.customer_name}
                                                     </Link>
-                                                    <div className="text-muted-foreground text-xs">
+                                                    <div className="text-xs text-muted-foreground">
                                                         {booking.phone}
                                                     </div>
                                                 </td>
                                                 <td className="px-3 py-4">
-                                                    {formatDate(booking.starts_at)}
+                                                    {formatDate(
+                                                        booking.starts_at,
+                                                    )}
                                                 </td>
-                                                <td className="px-3 py-4">{booking.guest_count}</td>
-                                                <td className="px-3 py-4">{booking.package}</td>
                                                 <td className="px-3 py-4">
-                                                    {paymentStatusLabels[booking.payment_status] ??
-                                                        booking.payment_status}
+                                                    {booking.guest_count}
+                                                </td>
+                                                <td className="px-3 py-4">
+                                                    {booking.package}
+                                                </td>
+                                                <td className="px-3 py-4">
+                                                    {paymentStatusLabels[
+                                                        booking.payment_status
+                                                    ] ?? booking.payment_status}
                                                 </td>
                                                 <td className="px-3 py-4">
                                                     {booking.salesperson_name}
@@ -143,7 +164,9 @@ export default function BookingsIndex({ bookings }: Props) {
                                         key={`${link.label}-${index}`}
                                         asChild={Boolean(link.url)}
                                         size="sm"
-                                        variant={link.active ? 'default' : 'outline'}
+                                        variant={
+                                            link.active ? 'default' : 'outline'
+                                        }
                                         disabled={!link.url}
                                     >
                                         {link.url ? (
@@ -151,7 +174,9 @@ export default function BookingsIndex({ bookings }: Props) {
                                                 {paginationLabel(link.label)}
                                             </Link>
                                         ) : (
-                                            <span>{paginationLabel(link.label)}</span>
+                                            <span>
+                                                {paginationLabel(link.label)}
+                                            </span>
                                         )}
                                     </Button>
                                 ))}

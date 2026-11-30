@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,9 @@ class SalespersonRequest extends FormRequest
         }
     }
 
+    /**
+     * @return array<string, array<int, ValidationRule|array<mixed>|string>>
+     */
     public function rules(): array
     {
         return [

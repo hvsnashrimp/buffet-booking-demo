@@ -80,6 +80,6 @@ test('the shared account cannot be deleted from the profile page', function () {
         ->actingAs($user)
         ->delete('/settings/profile');
 
-    $response->assertNotFound();
+    $response->assertMethodNotAllowed();
     expect($user->fresh())->not->toBeNull();
 });

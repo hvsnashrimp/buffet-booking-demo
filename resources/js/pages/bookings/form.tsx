@@ -59,7 +59,11 @@ export default function BookingForm({
     }
 
     function removeSalesperson(salesperson: Salesperson): void {
-        if (!window.confirm(`Remove ${salesperson.name} from the salesperson list?`)) {
+        if (
+            !window.confirm(
+                `Remove ${salesperson.name} from the salesperson list?`,
+            )
+        ) {
             return;
         }
 
@@ -75,7 +79,7 @@ export default function BookingForm({
                 <div>
                     <Link
                         href={booking ? `/bookings/${booking.id}` : '/bookings'}
-                        className="text-muted-foreground text-sm underline-offset-4 hover:underline"
+                        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
                     >
                         {booking ? 'Back to booking' : 'Back to bookings'}
                     </Link>
@@ -92,8 +96,8 @@ export default function BookingForm({
                         role="alert"
                         className="rounded-md border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
                     >
-                        No salesperson options are configured yet. Add a name below
-                        to enable booking entry.
+                        No salesperson options are configured yet. Add a name
+                        below to enable booking entry.
                     </div>
                 )}
 
@@ -106,7 +110,9 @@ export default function BookingForm({
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="customer_name">Customer name</Label>
+                                <Label htmlFor="customer_name">
+                                    Customer name
+                                </Label>
                                 <Input
                                     id="customer_name"
                                     name="customer_name"
@@ -129,19 +135,25 @@ export default function BookingForm({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="starts_at">Booking date and time</Label>
+                                <Label htmlFor="starts_at">
+                                    Booking date and time
+                                </Label>
                                 <Input
                                     id="starts_at"
                                     name="starts_at"
                                     type="datetime-local"
-                                    defaultValue={formatDateTimeInput(booking?.starts_at)}
+                                    defaultValue={formatDateTimeInput(
+                                        booking?.starts_at,
+                                    )}
                                     required
                                 />
                                 <InputError message={errors.starts_at} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="guest_count">Number of guests</Label>
+                                <Label htmlFor="guest_count">
+                                    Number of guests
+                                </Label>
                                 <Input
                                     id="guest_count"
                                     name="guest_count"
@@ -166,16 +178,23 @@ export default function BookingForm({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="payment_status">Payment / deposit status</Label>
+                                <Label htmlFor="payment_status">
+                                    Payment / deposit status
+                                </Label>
                                 <select
                                     id="payment_status"
                                     name="payment_status"
-                                    defaultValue={booking?.payment_status ?? 'not_paid'}
+                                    defaultValue={
+                                        booking?.payment_status ?? 'not_paid'
+                                    }
                                     required
-                                    className="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 >
                                     {paymentStatuses.map((status) => (
-                                        <option key={status.value} value={status.value}>
+                                        <option
+                                            key={status.value}
+                                            value={status.value}
+                                        >
                                             {status.label}
                                         </option>
                                     ))}
@@ -191,10 +210,12 @@ export default function BookingForm({
                                     <select
                                         id="salesperson_name"
                                         name="salesperson_name"
-                                        defaultValue={booking?.salesperson_name ?? ''}
+                                        defaultValue={
+                                            booking?.salesperson_name ?? ''
+                                        }
                                         required
                                         disabled={salespeople.length === 0}
-                                        className="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+                                        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
                                     >
                                         <option value="" disabled>
                                             Choose a salesperson
@@ -208,7 +229,9 @@ export default function BookingForm({
                                             </option>
                                         ))}
                                     </select>
-                                    <InputError message={errors.salesperson_name} />
+                                    <InputError
+                                        message={errors.salesperson_name}
+                                    />
                                 </div>
 
                                 <div className="flex gap-2">
@@ -216,7 +239,10 @@ export default function BookingForm({
                                         aria-label="New salesperson name"
                                         value={newSalesperson.data.name}
                                         onChange={(event) =>
-                                            newSalesperson.setData('name', event.target.value)
+                                            newSalesperson.setData(
+                                                'name',
+                                                event.target.value,
+                                            )
                                         }
                                         placeholder="New salesperson name"
                                         maxLength={255}
@@ -227,13 +253,16 @@ export default function BookingForm({
                                         onClick={addSalesperson}
                                         disabled={
                                             newSalesperson.processing ||
-                                            newSalesperson.data.name.trim() === ''
+                                            newSalesperson.data.name.trim() ===
+                                                ''
                                         }
                                     >
                                         Add
                                     </Button>
                                 </div>
-                                <InputError message={newSalesperson.errors.name} />
+                                <InputError
+                                    message={newSalesperson.errors.name}
+                                />
 
                                 {salespeople.length > 0 && (
                                     <ul className="divide-y rounded-md border">
@@ -249,7 +278,9 @@ export default function BookingForm({
                                                     size="icon"
                                                     aria-label={`Remove ${salesperson.name}`}
                                                     onClick={() =>
-                                                        removeSalesperson(salesperson)
+                                                        removeSalesperson(
+                                                            salesperson,
+                                                        )
                                                     }
                                                 >
                                                     <X className="size-4" />
@@ -267,7 +298,7 @@ export default function BookingForm({
                                     name="notes"
                                     rows={4}
                                     defaultValue={booking?.notes ?? ''}
-                                    className="border-input bg-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 />
                                 <InputError message={errors.notes} />
                             </div>
@@ -275,14 +306,25 @@ export default function BookingForm({
                             <div className="flex justify-end gap-3 md:col-span-2">
                                 <Button asChild variant="outline">
                                     <Link
-                                        href={booking ? `/bookings/${booking.id}` : '/bookings'}
+                                        href={
+                                            booking
+                                                ? `/bookings/${booking.id}`
+                                                : '/bookings'
+                                        }
                                     >
                                         Cancel
                                     </Link>
                                 </Button>
-                                <Button type="submit" disabled={processing || salespeople.length === 0}>
+                                <Button
+                                    type="submit"
+                                    disabled={
+                                        processing || salespeople.length === 0
+                                    }
+                                >
                                     {processing && <Spinner />}
-                                    {booking ? 'Save changes' : 'Create booking'}
+                                    {booking
+                                        ? 'Save changes'
+                                        : 'Create booking'}
                                 </Button>
                             </div>
                         </>

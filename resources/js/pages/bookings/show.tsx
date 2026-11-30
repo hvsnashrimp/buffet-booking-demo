@@ -1,12 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 type ChangeValue = {
     from: string | number | null;
@@ -83,7 +78,7 @@ export default function BookingShow({ booking }: Props) {
                     <div>
                         <Link
                             href="/bookings"
-                            className="text-muted-foreground inline-flex items-center gap-2 text-sm hover:underline"
+                            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:underline"
                         >
                             <ArrowLeft className="size-4" />
                             All bookings
@@ -109,14 +104,26 @@ export default function BookingShow({ booking }: Props) {
                     </CardHeader>
                     <CardContent className="grid gap-5 sm:grid-cols-2">
                         <Detail label="Phone number" value={booking.phone} />
-                        <Detail label="Booking date and time" value={formatDate(booking.starts_at)} />
-                        <Detail label="Number of guests" value={String(booking.guest_count)} />
+                        <Detail
+                            label="Booking date and time"
+                            value={formatDate(booking.starts_at)}
+                        />
+                        <Detail
+                            label="Number of guests"
+                            value={String(booking.guest_count)}
+                        />
                         <Detail label="Package" value={booking.package} />
                         <Detail
                             label="Payment / deposit status"
-                            value={paymentStatusLabels[booking.payment_status] ?? booking.payment_status}
+                            value={
+                                paymentStatusLabels[booking.payment_status] ??
+                                booking.payment_status
+                            }
                         />
-                        <Detail label="Entered by" value={booking.salesperson_name} />
+                        <Detail
+                            label="Entered by"
+                            value={booking.salesperson_name}
+                        />
                         <Detail label="Notes" value={booking.notes || '—'} />
                     </CardContent>
                 </Card>
@@ -130,13 +137,13 @@ export default function BookingShow({ booking }: Props) {
                             <p className="font-medium">
                                 Booking created by {booking.salesperson_name}
                             </p>
-                            <p className="text-muted-foreground text-sm">
+                            <p className="text-sm text-muted-foreground">
                                 {formatDate(booking.created_at)}
                             </p>
                         </div>
 
                         {booking.edits.length === 0 ? (
-                            <p className="text-muted-foreground text-sm">
+                            <p className="text-sm text-muted-foreground">
                                 No edits have been recorded.
                             </p>
                         ) : (
@@ -145,19 +152,30 @@ export default function BookingShow({ booking }: Props) {
                                     <p className="font-medium">
                                         Edited by {edit.salesperson_name}
                                     </p>
-                                    <p className="text-muted-foreground text-sm">
+                                    <p className="text-sm text-muted-foreground">
                                         {formatDate(edit.edited_at)}
                                     </p>
                                     <ul className="mt-2 space-y-1 text-sm">
-                                        {Object.entries(edit.changes).map(([field, change]) => (
-                                            <li key={field}>
-                                                <span className="font-medium">
-                                                    {fieldLabels[field] ?? field}:
-                                                </span>{' '}
-                                                {displayValue(field, change.from)} →{' '}
-                                                {displayValue(field, change.to)}
-                                            </li>
-                                        ))}
+                                        {Object.entries(edit.changes).map(
+                                            ([field, change]) => (
+                                                <li key={field}>
+                                                    <span className="font-medium">
+                                                        {fieldLabels[field] ??
+                                                            field}
+                                                        :
+                                                    </span>{' '}
+                                                    {displayValue(
+                                                        field,
+                                                        change.from,
+                                                    )}{' '}
+                                                    →{' '}
+                                                    {displayValue(
+                                                        field,
+                                                        change.to,
+                                                    )}
+                                                </li>
+                                            ),
+                                        )}
                                     </ul>
                                 </div>
                             ))
@@ -172,7 +190,7 @@ export default function BookingShow({ booking }: Props) {
 function Detail({ label, value }: { label: string; value: string }) {
     return (
         <div>
-            <p className="text-muted-foreground text-sm">{label}</p>
+            <p className="text-sm text-muted-foreground">{label}</p>
             <p className="font-medium">{value}</p>
         </div>
     );

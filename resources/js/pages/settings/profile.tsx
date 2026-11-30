@@ -1,6 +1,5 @@
 import { Form, Head, usePage } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -25,8 +24,8 @@ export default function Profile() {
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
+                    title="Shared account"
+                    description="Update the shared sales login details"
                 />
 
                 <Form
@@ -58,22 +57,19 @@ export default function Profile() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-
+                                <Label htmlFor="username">Username</Label>
                                 <Input
-                                    id="email"
-                                    type="email"
+                                    id="username"
                                     className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
-                                    name="email"
+                                    defaultValue={auth.user.username}
+                                    name="username"
                                     required
                                     autoComplete="username"
-                                    placeholder="Email address"
+                                    placeholder="Sales login"
                                 />
-
                                 <InputError
                                     className="mt-2"
-                                    message={errors.email}
+                                    message={errors.username}
                                 />
                             </div>
 
@@ -90,7 +86,6 @@ export default function Profile() {
                 </Form>
             </div>
 
-            <DeleteUser />
         </>
     );
 }

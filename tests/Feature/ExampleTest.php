@@ -1,7 +1,7 @@
 <?php
 
-test('returns a successful response', function () {
+test('the root route sends staff to bookings', function () {
     $response = $this->get(route('home'));
 
-    $response->assertOk();
+    $response->assertRedirect('/bookings');
 });

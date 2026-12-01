@@ -14,8 +14,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(SalespersonSeeder::class);
-
         // Create the shared account separately with `php artisan sales:account`.
     }
 }

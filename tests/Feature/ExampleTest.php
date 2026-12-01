@@ -1,7 +1,7 @@
 <?php
 
-test('the root route sends staff to bookings', function () {
+test('the root route sends users to the dashboard', function () {
     $response = $this->get(route('home'));
 
-    $response->assertRedirect('/bookings');
+    $response->assertRedirect('/dashboard');
 });

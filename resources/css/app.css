@@ -62,7 +62,7 @@
 }
 
 :root {
-    --background: rgb(251, 251, 251);
+    --background: rgb(247, 247, 247);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);

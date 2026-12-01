@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 #[Signature('sales:account')]
 #[Description('Create or update the shared sales login account')]
-class CreateSharedSalesAccount extends Command
+class Account extends Command
 {
     /**
      * Execute the console command.
@@ -25,7 +25,7 @@ class CreateSharedSalesAccount extends Command
             return self::FAILURE;
         }
 
-        $account = $accounts->first() ?? new User();
+        $account = $accounts->first() ?? new User;
         $username = trim((string) $this->ask('Shared login username', $account->username ?: 'sales'));
 
         if ($username === '' || mb_strlen($username) > 255) {
@@ -37,8 +37,8 @@ class CreateSharedSalesAccount extends Command
         $password = $this->secret('Shared login password');
         $passwordConfirmation = $this->secret('Confirm shared login password');
 
-        if (! is_string($password) || mb_strlen($password) < 12 || $password !== $passwordConfirmation) {
-            $this->error('The password must be at least 12 characters and both entries must match.');
+        if (! is_string($password) || mb_strlen($password) < 8 || $password !== $passwordConfirmation) {
+            $this->error('The password must be at least 8 characters and both entries must match.');
 
             return self::FAILURE;
         }

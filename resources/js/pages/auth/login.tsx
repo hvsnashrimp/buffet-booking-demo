@@ -35,7 +35,7 @@ export default function Login({ status }: Props) {
                                     autoFocus
                                     tabIndex={1}
                                     autoComplete="username"
-                                    placeholder="Sales login"
+                                    placeholder="Sales login" // Placeholder for the username input
                                 />
                                 <InputError message={errors.username} />
                             </div>

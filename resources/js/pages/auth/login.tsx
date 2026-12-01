@@ -89,6 +89,6 @@ export default function Login({ status }: Props) {
 }
 
 Login.layout = {
-    title: 'Sales booking login',
-    description: 'Enter the shared sales username and password',
+    title: 'Ramadan Buffet Booking',
+    description: 'Enter username and password',
 };

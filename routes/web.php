@@ -1,11 +1,20 @@
 <?php
 
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\SalespersonController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware('auth')->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', [BookingController::class, 'index'])->name('dashboard');
+    Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
+
+    Route::get('salespeople', [SalespersonController::class, 'index'])->name('salespeople.index');
+    Route::post('salespeople', [SalespersonController::class, 'store'])->name('salespeople.store');
+    Route::patch('salespeople/{salesperson}', [SalespersonController::class, 'update'])
+        ->name('salespeople.update');
 });
 
 require __DIR__.'/settings.php';

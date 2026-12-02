@@ -1,0 +1,121 @@
+<?php
+
+use App\Models\Booking;
+use App\Models\Salesperson;
+use App\Models\User;
+
+test('authenticated users can create a booking with its booking date and salesperson', function () {
+    $this->travelTo(now()->startOfDay());
+    $entryDate = now()->toDateString();
+    $bookingDate = now()->addDay()->toDateString();
+    $user = User::factory()->create();
+    $salesperson = Salesperson::create([
+        'name' => 'Alya',
+        'normalized_name' => 'alya',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('bookings.store'), [
+            'salesperson_id' => $salesperson->id,
+            'customer_name' => 'Example Customer',
+            'customer_category' => 'government',
+            'phone' => '+60 12-345 6789',
+            'booking_date' => $bookingDate,
+        ])
+        ->assertRedirect(route('bookings.index'));
+
+    $booking = Booking::query()->sole();
+
+    expect($booking->booking_date->toDateString())->toBe($bookingDate)
+        ->and($booking->salesperson_id)->toBe($salesperson->id)
+        ->and($booking->customer_category)->toBe('government')
+        ->and($booking->phone)->toBe('+60 12-345 6789')
+        ->and($booking->created_at?->toDateString())->toBe($entryDate);
+});
+
+test('booking creation rejects invalid categories and inactive salespeople', function () {
+    $user = User::factory()->create();
+    $inactiveSalesperson = Salesperson::create([
+        'name' => 'Alya',
+        'normalized_name' => 'alya',
+        'is_active' => false,
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('bookings.index'))
+        ->post(route('bookings.store'), [
+            'salesperson_id' => $inactiveSalesperson->id,
+            'customer_name' => 'Example Customer',
+            'customer_category' => 'government',
+            'phone' => '0123456789',
+            'booking_date' => '2026-12-20',
+        ])
+        ->assertSessionHasErrors('salesperson_id');
+
+    $activeSalesperson = Salesperson::create([
+        'name' => 'Amir',
+        'normalized_name' => 'amir',
+    ]);
+
+    $this->from(route('bookings.index'))
+        ->post(route('bookings.store'), [
+            'salesperson_id' => $activeSalesperson->id,
+            'customer_name' => 'Example Customer',
+            'customer_category' => 'other',
+            'phone' => '0123456789',
+            'booking_date' => '2026-12-20',
+        ])
+        ->assertSessionHasErrors('customer_category');
+
+    $this->assertDatabaseCount('bookings', 0);
+});
+
+test('authenticated users can maintain the active salesperson list', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from(route('salespeople.index'))
+        ->post(route('salespeople.store'), ['name' => '  Alya  '])
+        ->assertRedirect(route('salespeople.index'));
+
+    $salesperson = Salesperson::query()->sole();
+
+    expect($salesperson->name)->toBe('Alya')
+        ->and($salesperson->normalized_name)->toBe('alya')
+        ->and($salesperson->is_active)->toBeTrue();
+
+    $this->patch(route('salespeople.update', $salesperson), ['is_active' => false])
+        ->assertRedirect(route('salespeople.index'));
+
+    expect($salesperson->refresh()->is_active)->toBeFalse();
+});
+
+test('salespeople can be added from the booking form', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from(route('bookings.index'))
+        ->post(route('salespeople.store'), ['name' => 'Alya'])
+        ->assertRedirect(route('bookings.index'));
+
+    $this->assertDatabaseHas('salespeople', [
+        'name' => 'Alya',
+        'normalized_name' => 'alya',
+        'is_active' => true,
+    ]);
+});
+
+test('salesperson names are unique regardless of letter case', function () {
+    $user = User::factory()->create();
+    Salesperson::create([
+        'name' => 'Alya',
+        'normalized_name' => 'alya',
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('salespeople.index'))
+        ->post(route('salespeople.store'), ['name' => 'ALYA'])
+        ->assertSessionHasErrors('name');
+
+    $this->assertDatabaseCount('salespeople', 1);
+});

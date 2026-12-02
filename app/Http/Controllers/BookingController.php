@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Booking;
+use App\Models\Salesperson;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class BookingController extends Controller
+{
+    public function index(): Response
+    {
+        return Inertia::render('bookings/index', [
+            'bookings' => Booking::query()
+                ->with('salesperson:id,name')
+                ->orderByDesc('booking_date')
+                ->orderByDesc('created_at')
+                ->get()
+                ->map(fn (Booking $booking): array => [
+                    'id' => $booking->id,
+                    'customer_name' => $booking->customer_name,
+                    'customer_category' => $booking->customer_category,
+                    'phone' => $booking->phone,
+                    'booking_date' => $booking->booking_date->toDateString(),
+                    'salesperson' => [
+                        'id' => $booking->salesperson->id,
+                        'name' => $booking->salesperson->name,
+                    ],
+                ]),
+            'salespeople' => Salesperson::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name']),
+            'today' => now()->toDateString(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'salesperson_id' => [
+                'required',
+                Rule::exists('salespeople', 'id')->where('is_active', true),
+            ],
+            'customer_name' => ['required', 'string', 'max:255'],
+            'customer_category' => ['required', Rule::in(['government', 'corporate', 'personal'])],
+            'phone' => ['required', 'string', 'max:50'],
+            'booking_date' => ['required', 'date'],
+        ]);
+
+        Booking::create($validated);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Booking added.']);
+
+        return to_route('bookings.index');
+    }
+}

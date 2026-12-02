@@ -16,26 +16,8 @@ test('authenticated users can visit the dashboard', function () {
     $response->assertOk();
 });
 
-test('the database only has the users table besides migration bookkeeping', function () {
+test('the database has booking and salesperson tables', function () {
     $this->assertTrue(Schema::hasTable('users'));
-
-    foreach ([
-        'bookings',
-        'booking_edits',
-        'salespeople',
-        'password_reset_tokens',
-        'sessions',
-        'cache',
-        'cache_locks',
-        'jobs',
-        'job_batches',
-        'failed_jobs',
-    ] as $table) {
-        $this->assertFalse(Schema::hasTable($table), "Unexpected table [{$table}] exists.");
-    }
-});
-
-test('booking and salesperson routes are no longer available', function () {
-    $this->get('/bookings')->assertNotFound();
-    $this->post('/salespeople')->assertNotFound();
+    $this->assertTrue(Schema::hasTable('bookings'));
+    $this->assertTrue(Schema::hasTable('salespeople'));
 });

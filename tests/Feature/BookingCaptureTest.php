@@ -3,6 +3,7 @@
 use App\Models\Booking;
 use App\Models\Salesperson;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('authenticated users can create a booking with salesperson-selected price category', function () {
     $this->travelTo(now()->startOfDay());
@@ -24,6 +25,9 @@ test('authenticated users can create a booking with salesperson-selected price c
             'adult_count' => 2,
             'children_count' => 1,
             'infant_count' => 1,
+            'adult_price' => '100.50',
+            'children_price' => '50.25',
+            'infant_price' => '0.00',
             'buffet_date' => $buffetDate,
         ])
         ->assertRedirect(route('bookings.index'));
@@ -38,7 +42,17 @@ test('authenticated users can create a booking with salesperson-selected price c
         ->and($booking->adult_count)->toBe(2)
         ->and($booking->children_count)->toBe(1)
         ->and($booking->infant_count)->toBe(1)
+        ->and($booking->adult_price)->toBe('100.50')
+        ->and($booking->children_price)->toBe('50.25')
+        ->and($booking->infant_price)->toBe('0.00')
         ->and($booking->created_at?->toDateString())->toBe($entryDate);
+
+    $this->get(route('bookings.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('totalAmount', '251.25')
+            ->where('pricedBookingCount', 1)
+            ->where('bookings.0.total_amount', '251.25'),
+        );
 });
 
 test('booking creation rejects invalid categories and inactive salespeople', function () {
@@ -60,6 +74,9 @@ test('booking creation rejects invalid categories and inactive salespeople', fun
             'adult_count' => 1,
             'children_count' => 0,
             'infant_count' => 0,
+            'adult_price' => '10.00',
+            'children_price' => '5.00',
+            'infant_price' => '0.00',
             'buffet_date' => '2026-12-20',
         ])
         ->assertSessionHasErrors('salesperson_id');
@@ -79,6 +96,9 @@ test('booking creation rejects invalid categories and inactive salespeople', fun
             'adult_count' => 1,
             'children_count' => 0,
             'infant_count' => 0,
+            'adult_price' => '10.00',
+            'children_price' => '5.00',
+            'infant_price' => '0.00',
             'buffet_date' => '2026-12-20',
         ])
         ->assertSessionHasErrors('customer_category');
@@ -104,6 +124,9 @@ test('booking creation rejects unknown price categories', function () {
             'adult_count' => 1,
             'children_count' => 0,
             'infant_count' => 0,
+            'adult_price' => '10.00',
+            'children_price' => '5.00',
+            'infant_price' => '0.00',
             'buffet_date' => '2026-12-20',
         ])
         ->assertSessionHasErrors('price_category');
@@ -129,6 +152,9 @@ test('booking creation requires at least one guest across the age groups', funct
             'adult_count' => 0,
             'children_count' => 0,
             'infant_count' => 0,
+            'adult_price' => '10.00',
+            'children_price' => '5.00',
+            'infant_price' => '0.00',
             'buffet_date' => '2026-12-20',
         ])
         ->assertSessionHasErrors('adult_count');

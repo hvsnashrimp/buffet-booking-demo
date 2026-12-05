@@ -17,11 +17,14 @@ use Illuminate\Support\Carbon;
  * @property int $adult_count
  * @property int $children_count
  * @property int $infant_count
+ * @property numeric-string|null $adult_price
+ * @property numeric-string|null $children_price
+ * @property numeric-string|null $infant_price
  * @property Carbon|null $buffet_date
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['salesperson_id', 'customer_name', 'customer_category', 'price_category', 'phone', 'adult_count', 'children_count', 'infant_count', 'buffet_date'])]
+#[Fillable(['salesperson_id', 'customer_name', 'customer_category', 'price_category', 'phone', 'adult_count', 'children_count', 'infant_count', 'adult_price', 'children_price', 'infant_price', 'buffet_date'])]
 class Booking extends Model
 {
     /**
@@ -44,6 +47,9 @@ class Booking extends Model
             'adult_count' => 'integer',
             'children_count' => 'integer',
             'infant_count' => 'integer',
+            'adult_price' => 'decimal:2',
+            'children_price' => 'decimal:2',
+            'infant_price' => 'decimal:2',
         ];
     }
 }

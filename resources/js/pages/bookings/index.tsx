@@ -29,6 +29,10 @@ type Booking = {
     adult_count: number;
     children_count: number;
     infant_count: number;
+    adult_price: string | null;
+    children_price: string | null;
+    infant_price: string | null;
+    total_amount: string | null;
     buffet_date: string | null;
     salesperson: Salesperson;
 };
@@ -36,6 +40,8 @@ type Booking = {
 type PageProps = {
     bookings: Booking[];
     salespeople: Salesperson[];
+    totalAmount: string;
+    pricedBookingCount: number;
 };
 
 const categoryLabels: Record<Booking['customer_category'], string> = {
@@ -56,7 +62,18 @@ const priceCategoryLabels: Record<
     others: 'Others',
 };
 
-export default function Bookings({ bookings, salespeople }: PageProps) {
+const formatRinggit = (amount: string | number) =>
+    new Intl.NumberFormat('en-MY', {
+        style: 'currency',
+        currency: 'MYR',
+    }).format(Number(amount));
+
+export default function Bookings({
+    bookings,
+    salespeople,
+    totalAmount,
+    pricedBookingCount,
+}: PageProps) {
     const newSalespersonForm = useForm({ name: '' });
 
     return (
@@ -68,6 +85,20 @@ export default function Bookings({ bookings, salespeople }: PageProps) {
                     title="Customer bookings"
                     description="Record customer details and the salesperson handling each booking."
                 />
+
+                <section className="rounded-xl border bg-card p-5 shadow-sm">
+                    <p className="text-sm text-muted-foreground">
+                        Total booking value
+                    </p>
+                    <p className="mt-1 text-2xl font-semibold">
+                        {formatRinggit(totalAmount)}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                        From {pricedBookingCount} booking
+                        {pricedBookingCount === 1 ? '' : 's'} with prices
+                        entered
+                    </p>
+                </section>
 
                 <section className="rounded-xl border p-6">
                     <Heading
@@ -274,6 +305,68 @@ export default function Bookings({ bookings, salespeople }: PageProps) {
                                     <InputError message={errors.infant_count} />
                                 </fieldset>
 
+                                <fieldset className="grid gap-3 md:col-span-2">
+                                    <legend className="text-sm font-medium">
+                                        Price per guest (RM)
+                                    </legend>
+                                    <div className="grid gap-4 sm:grid-cols-3">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="adult_price">
+                                                Adult price
+                                            </Label>
+                                            <Input
+                                                id="adult_price"
+                                                name="adult_price"
+                                                type="number"
+                                                min={0}
+                                                max={99999999.99}
+                                                step="0.01"
+                                                placeholder="0.00"
+                                                required
+                                            />
+                                            <InputError
+                                                message={errors.adult_price}
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="children_price">
+                                                Children price
+                                            </Label>
+                                            <Input
+                                                id="children_price"
+                                                name="children_price"
+                                                type="number"
+                                                min={0}
+                                                max={99999999.99}
+                                                step="0.01"
+                                                placeholder="0.00"
+                                                required
+                                            />
+                                            <InputError
+                                                message={errors.children_price}
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="infant_price">
+                                                Infant price
+                                            </Label>
+                                            <Input
+                                                id="infant_price"
+                                                name="infant_price"
+                                                type="number"
+                                                min={0}
+                                                max={99999999.99}
+                                                step="0.01"
+                                                placeholder="0.00"
+                                                required
+                                            />
+                                            <InputError
+                                                message={errors.infant_price}
+                                            />
+                                        </div>
+                                    </div>
+                                </fieldset>
+
                                 <div className="grid gap-2">
                                     <Label htmlFor="price_category">
                                         Buffet price category
@@ -406,6 +499,18 @@ export default function Bookings({ bookings, salespeople }: PageProps) {
                                                 {booking.children_count}{' '}
                                                 children ·{' '}
                                                 {booking.infant_count} infants
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                Total booking value
+                                            </dt>
+                                            <dd className="mt-1 font-semibold">
+                                                {booking.total_amount === null
+                                                    ? 'Price not recorded'
+                                                    : formatRinggit(
+                                                          booking.total_amount,
+                                                      )}
                                             </dd>
                                         </div>
                                     </dl>

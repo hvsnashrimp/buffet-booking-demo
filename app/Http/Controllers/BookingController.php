@@ -15,9 +15,12 @@ class BookingController extends Controller
 {
     public function index(): Response
     {
+        $totalAmountExpression = 'CASE WHEN adult_price IS NULL OR children_price IS NULL OR infant_price IS NULL THEN NULL ELSE adult_count * adult_price + children_count * children_price + infant_count * infant_price END';
+
         return Inertia::render('bookings/index', [
             'bookings' => Booking::query()
                 ->with('salesperson:id,name')
+                ->selectRaw("*, {$totalAmountExpression} AS total_amount")
                 ->orderByDesc('buffet_date')
                 ->orderByDesc('created_at')
                 ->get()
@@ -30,12 +33,26 @@ class BookingController extends Controller
                     'adult_count' => $booking->adult_count,
                     'children_count' => $booking->children_count,
                     'infant_count' => $booking->infant_count,
+                    'adult_price' => $booking->adult_price,
+                    'children_price' => $booking->children_price,
+                    'infant_price' => $booking->infant_price,
+                    'total_amount' => $booking->getAttribute('total_amount') === null
+                        ? null
+                        : (string) $booking->getAttribute('total_amount'),
                     'buffet_date' => $booking->buffet_date?->toDateString(),
                     'salesperson' => [
                         'id' => $booking->salesperson->id,
                         'name' => $booking->salesperson->name,
                     ],
                 ]),
+            'totalAmount' => (string) Booking::query()
+                ->selectRaw("COALESCE(SUM({$totalAmountExpression}), 0) AS total_amount")
+                ->value('total_amount'),
+            'pricedBookingCount' => Booking::query()
+                ->whereNotNull('adult_price')
+                ->whereNotNull('children_price')
+                ->whereNotNull('infant_price')
+                ->count(),
             'salespeople' => Salesperson::query()
                 ->where('is_active', true)
                 ->orderBy('name')
@@ -58,6 +75,9 @@ class BookingController extends Controller
             'adult_count' => ['required', 'integer', 'min:0', 'max:65535'],
             'children_count' => ['required', 'integer', 'min:0', 'max:65535'],
             'infant_count' => ['required', 'integer', 'min:0', 'max:65535'],
+            'adult_price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'children_price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'infant_price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'buffet_date' => ['required', 'date'],
         ]);
 

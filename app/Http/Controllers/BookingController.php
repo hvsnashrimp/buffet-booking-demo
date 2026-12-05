@@ -17,15 +17,16 @@ class BookingController extends Controller
         return Inertia::render('bookings/index', [
             'bookings' => Booking::query()
                 ->with('salesperson:id,name')
-                ->orderByDesc('booking_date')
+                ->orderByDesc('buffet_date')
                 ->orderByDesc('created_at')
                 ->get()
                 ->map(fn (Booking $booking): array => [
                     'id' => $booking->id,
                     'customer_name' => $booking->customer_name,
                     'customer_category' => $booking->customer_category,
+                    'price_category' => $booking->price_category,
                     'phone' => $booking->phone,
-                    'booking_date' => $booking->booking_date->toDateString(),
+                    'buffet_date' => $booking->buffet_date?->toDateString(),
                     'salesperson' => [
                         'id' => $booking->salesperson->id,
                         'name' => $booking->salesperson->name,
@@ -48,8 +49,9 @@ class BookingController extends Controller
             ],
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_category' => ['required', Rule::in(['government', 'corporate', 'personal'])],
+            'price_category' => ['required', Rule::in(['early_bird', 'normal', 'walk_in', 'entertainment', 'seminar', 'others'])],
             'phone' => ['required', 'string', 'max:50'],
-            'booking_date' => ['required', 'date'],
+            'buffet_date' => ['required', 'date'],
         ]);
 
         Booking::create($validated);

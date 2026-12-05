@@ -17,15 +17,22 @@ type Booking = {
     id: number;
     customer_name: string;
     customer_category: 'government' | 'corporate' | 'personal';
+    price_category:
+        | 'early_bird'
+        | 'normal'
+        | 'walk_in'
+        | 'entertainment'
+        | 'seminar'
+        | 'others'
+        | null;
     phone: string;
-    booking_date: string;
+    buffet_date: string | null;
     salesperson: Salesperson;
 };
 
 type PageProps = {
     bookings: Booking[];
     salespeople: Salesperson[];
-    today: string;
 };
 
 const categoryLabels: Record<Booking['customer_category'], string> = {
@@ -34,7 +41,19 @@ const categoryLabels: Record<Booking['customer_category'], string> = {
     personal: 'Personal',
 };
 
-export default function Bookings({ bookings, salespeople, today }: PageProps) {
+const priceCategoryLabels: Record<
+    Exclude<Booking['price_category'], null>,
+    string
+> = {
+    early_bird: 'Early Bird',
+    normal: 'Normal',
+    walk_in: 'Walk-in',
+    entertainment: 'Entertainment',
+    seminar: 'Seminar',
+    others: 'Others',
+};
+
+export default function Bookings({ bookings, salespeople }: PageProps) {
     const newSalespersonForm = useForm({ name: '' });
 
     return (
@@ -51,7 +70,7 @@ export default function Bookings({ bookings, salespeople, today }: PageProps) {
                     <Heading
                         variant="small"
                         title="Add a booking"
-                        description="Booking date is the customer's booking date, not the date this record is entered."
+                        description="Choose the price category quoted by the salesperson."
                     />
 
                     <Form
@@ -195,17 +214,43 @@ export default function Bookings({ bookings, salespeople, today }: PageProps) {
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="booking_date">
-                                        Booking date
+                                    <Label htmlFor="price_category">
+                                        Buffet price category
+                                    </Label>
+                                    <select
+                                        id="price_category"
+                                        name="price_category"
+                                        required
+                                        defaultValue=""
+                                        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                                    >
+                                        <option value="" disabled>
+                                            Select a price category
+                                        </option>
+                                        {Object.entries(
+                                            priceCategoryLabels,
+                                        ).map(([value, label]) => (
+                                            <option key={value} value={value}>
+                                                {label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <InputError
+                                        message={errors.price_category}
+                                    />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="buffet_date">
+                                        Buffet date
                                     </Label>
                                     <Input
-                                        id="booking_date"
-                                        name="booking_date"
+                                        id="buffet_date"
+                                        name="buffet_date"
                                         type="date"
-                                        defaultValue={today}
                                         required
                                     />
-                                    <InputError message={errors.booking_date} />
+                                    <InputError message={errors.buffet_date} />
                                 </div>
 
                                 <div className="flex items-end">
@@ -253,10 +298,13 @@ export default function Bookings({ bookings, salespeople, today }: PageProps) {
                                             </p>
                                         </div>
                                         <time
-                                            dateTime={booking.booking_date}
+                                            dateTime={
+                                                booking.buffet_date ?? undefined
+                                            }
                                             className="shrink-0 text-sm font-medium"
                                         >
-                                            {booking.booking_date}
+                                            Buffet:{' '}
+                                            {booking.buffet_date ?? 'Not set'}
                                         </time>
                                     </header>
                                     <dl className="grid gap-4 text-sm sm:grid-cols-2">
@@ -274,6 +322,18 @@ export default function Bookings({ bookings, salespeople, today }: PageProps) {
                                             </dt>
                                             <dd className="mt-1 font-medium">
                                                 {booking.salesperson.name}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                Buffet price category
+                                            </dt>
+                                            <dd className="mt-1 font-medium">
+                                                {booking.price_category
+                                                    ? priceCategoryLabels[
+                                                          booking.price_category
+                                                      ]
+                                                    : 'Not set'}
                                             </dd>
                                         </div>
                                     </dl>

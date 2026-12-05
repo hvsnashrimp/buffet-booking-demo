@@ -20,12 +20,11 @@ type PageProps = {
 export default function Salespeople({ salespeople }: PageProps) {
     return (
         <>
-            <Head title="Salespeople" />
+            <Head title="Salesperson" />
 
             <main className="space-y-8 p-4 md:p-8">
                 <Heading
-                    title="Salespeople"
-                    description="Manage the active salespeople available when adding bookings."
+                    title="Salesperson"
                 />
 
                 <section className="rounded-xl border p-6">
@@ -68,7 +67,7 @@ export default function Salespeople({ salespeople }: PageProps) {
 
                     {salespeople.length === 0 ? (
                         <p className="rounded-xl border p-6 text-sm text-muted-foreground">
-                            No salespeople have been added yet.
+                            No salesperson has been added yet.
                         </p>
                     ) : (
                         <div className="divide-y rounded-xl border">
@@ -129,7 +128,7 @@ export default function Salespeople({ salespeople }: PageProps) {
 Salespeople.layout = {
     breadcrumbs: [
         {
-            title: 'Salespeople',
+            title: 'Salesperson',
             href: salespeopleIndex(),
         },
     ],

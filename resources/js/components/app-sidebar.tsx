@@ -38,10 +38,10 @@ export function AppSidebar() {
                     </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Salespeople">
+                    <SidebarMenuButton asChild tooltip="Salesperson">
                         <Link href={salespeopleIndex()} prefetch>
                             <Users />
-                            <span>Salespeople</span>
+                            <span>Salesperson</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

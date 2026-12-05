@@ -12,12 +12,13 @@ use Illuminate\Support\Carbon;
  * @property int $salesperson_id
  * @property string $customer_name
  * @property string $customer_category
+ * @property string|null $price_category
  * @property string $phone
- * @property Carbon $booking_date
+ * @property Carbon|null $buffet_date
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['salesperson_id', 'customer_name', 'customer_category', 'phone', 'booking_date'])]
+#[Fillable(['salesperson_id', 'customer_name', 'customer_category', 'price_category', 'phone', 'buffet_date'])]
 class Booking extends Model
 {
     /**
@@ -36,7 +37,7 @@ class Booking extends Model
     protected function casts(): array
     {
         return [
-            'booking_date' => 'date',
+            'buffet_date' => 'date',
         ];
     }
 }

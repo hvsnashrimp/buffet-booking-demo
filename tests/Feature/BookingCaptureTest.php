@@ -4,10 +4,10 @@ use App\Models\Booking;
 use App\Models\Salesperson;
 use App\Models\User;
 
-test('authenticated users can create a booking with its booking date and salesperson', function () {
+test('authenticated users can create a booking with salesperson-selected price category', function () {
     $this->travelTo(now()->startOfDay());
     $entryDate = now()->toDateString();
-    $bookingDate = now()->addDay()->toDateString();
+    $buffetDate = now()->addDay()->toDateString();
     $user = User::factory()->create();
     $salesperson = Salesperson::create([
         'name' => 'Alya',
@@ -19,16 +19,18 @@ test('authenticated users can create a booking with its booking date and salespe
             'salesperson_id' => $salesperson->id,
             'customer_name' => 'Example Customer',
             'customer_category' => 'government',
+            'price_category' => 'early_bird',
             'phone' => '+60 12-345 6789',
-            'booking_date' => $bookingDate,
+            'buffet_date' => $buffetDate,
         ])
         ->assertRedirect(route('bookings.index'));
 
     $booking = Booking::query()->sole();
 
-    expect($booking->booking_date->toDateString())->toBe($bookingDate)
+    expect($booking->buffet_date->toDateString())->toBe($buffetDate)
         ->and($booking->salesperson_id)->toBe($salesperson->id)
         ->and($booking->customer_category)->toBe('government')
+        ->and($booking->price_category)->toBe('early_bird')
         ->and($booking->phone)->toBe('+60 12-345 6789')
         ->and($booking->created_at?->toDateString())->toBe($entryDate);
 });
@@ -47,8 +49,9 @@ test('booking creation rejects invalid categories and inactive salespeople', fun
             'salesperson_id' => $inactiveSalesperson->id,
             'customer_name' => 'Example Customer',
             'customer_category' => 'government',
+            'price_category' => 'normal',
             'phone' => '0123456789',
-            'booking_date' => '2026-12-20',
+            'buffet_date' => '2026-12-20',
         ])
         ->assertSessionHasErrors('salesperson_id');
 
@@ -62,10 +65,33 @@ test('booking creation rejects invalid categories and inactive salespeople', fun
             'salesperson_id' => $activeSalesperson->id,
             'customer_name' => 'Example Customer',
             'customer_category' => 'other',
+            'price_category' => 'normal',
             'phone' => '0123456789',
-            'booking_date' => '2026-12-20',
+            'buffet_date' => '2026-12-20',
         ])
         ->assertSessionHasErrors('customer_category');
+
+    $this->assertDatabaseCount('bookings', 0);
+});
+
+test('booking creation rejects unknown price categories', function () {
+    $user = User::factory()->create();
+    $salesperson = Salesperson::create([
+        'name' => 'Alya',
+        'normalized_name' => 'alya',
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('bookings.index'))
+        ->post(route('bookings.store'), [
+            'salesperson_id' => $salesperson->id,
+            'customer_name' => 'Example Customer',
+            'customer_category' => 'government',
+            'price_category' => 'special',
+            'phone' => '0123456789',
+            'buffet_date' => '2026-12-20',
+        ])
+        ->assertSessionHasErrors('price_category');
 
     $this->assertDatabaseCount('bookings', 0);
 });

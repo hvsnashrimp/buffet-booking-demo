@@ -26,6 +26,9 @@ type Booking = {
         | 'others'
         | null;
     phone: string;
+    adult_count: number;
+    children_count: number;
+    infant_count: number;
     buffet_date: string | null;
     salesperson: Salesperson;
 };
@@ -213,6 +216,64 @@ export default function Bookings({ bookings, salespeople }: PageProps) {
                                     <InputError message={errors.phone} />
                                 </div>
 
+                                <fieldset className="grid gap-3 md:col-span-2">
+                                    <legend className="text-sm font-medium">
+                                        Buffet guests
+                                    </legend>
+                                    <div className="grid gap-4 sm:grid-cols-3">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="adult_count">
+                                                Adults
+                                            </Label>
+                                            <Input
+                                                id="adult_count"
+                                                name="adult_count"
+                                                type="number"
+                                                min={0}
+                                                max={65535}
+                                                step={1}
+                                                defaultValue={0}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="children_count">
+                                                Children
+                                            </Label>
+                                            <Input
+                                                id="children_count"
+                                                name="children_count"
+                                                type="number"
+                                                min={0}
+                                                max={65535}
+                                                step={1}
+                                                defaultValue={0}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="infant_count">
+                                                Infants
+                                            </Label>
+                                            <Input
+                                                id="infant_count"
+                                                name="infant_count"
+                                                type="number"
+                                                min={0}
+                                                max={65535}
+                                                step={1}
+                                                defaultValue={0}
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    <InputError message={errors.adult_count} />
+                                    <InputError
+                                        message={errors.children_count}
+                                    />
+                                    <InputError message={errors.infant_count} />
+                                </fieldset>
+
                                 <div className="grid gap-2">
                                     <Label htmlFor="price_category">
                                         Buffet price category
@@ -334,6 +395,17 @@ export default function Bookings({ bookings, salespeople }: PageProps) {
                                                           booking.price_category
                                                       ]
                                                     : 'Not set'}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                Guests
+                                            </dt>
+                                            <dd className="mt-1 font-medium">
+                                                {booking.adult_count} adults ·{' '}
+                                                {booking.children_count}{' '}
+                                                children ·{' '}
+                                                {booking.infant_count} infants
                                             </dd>
                                         </div>
                                     </dl>

@@ -23,9 +23,7 @@ export default function Salespeople({ salespeople }: PageProps) {
             <Head title="Salesperson" />
 
             <main className="space-y-8 p-4 md:p-8">
-                <Heading
-                    title="Salesperson"
-                />
+                <Heading title="Salesperson" />
 
                 <section className="rounded-xl border p-6">
                     <Heading variant="small" title="Add a salesperson" />

@@ -7,6 +7,7 @@ use App\Models\Salesperson;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,6 +27,9 @@ class BookingController extends Controller
                     'customer_category' => $booking->customer_category,
                     'price_category' => $booking->price_category,
                     'phone' => $booking->phone,
+                    'adult_count' => $booking->adult_count,
+                    'children_count' => $booking->children_count,
+                    'infant_count' => $booking->infant_count,
                     'buffet_date' => $booking->buffet_date?->toDateString(),
                     'salesperson' => [
                         'id' => $booking->salesperson->id,
@@ -51,8 +55,17 @@ class BookingController extends Controller
             'customer_category' => ['required', Rule::in(['government', 'corporate', 'personal'])],
             'price_category' => ['required', Rule::in(['early_bird', 'normal', 'walk_in', 'entertainment', 'seminar', 'others'])],
             'phone' => ['required', 'string', 'max:50'],
+            'adult_count' => ['required', 'integer', 'min:0', 'max:65535'],
+            'children_count' => ['required', 'integer', 'min:0', 'max:65535'],
+            'infant_count' => ['required', 'integer', 'min:0', 'max:65535'],
             'buffet_date' => ['required', 'date'],
         ]);
+
+        if ($validated['adult_count'] + $validated['children_count'] + $validated['infant_count'] < 1) {
+            throw ValidationException::withMessages([
+                'adult_count' => 'Add at least one guest to the booking.',
+            ]);
+        }
 
         Booking::create($validated);
 

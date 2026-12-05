@@ -21,6 +21,9 @@ test('authenticated users can create a booking with salesperson-selected price c
             'customer_category' => 'government',
             'price_category' => 'early_bird',
             'phone' => '+60 12-345 6789',
+            'adult_count' => 2,
+            'children_count' => 1,
+            'infant_count' => 1,
             'buffet_date' => $buffetDate,
         ])
         ->assertRedirect(route('bookings.index'));
@@ -32,6 +35,9 @@ test('authenticated users can create a booking with salesperson-selected price c
         ->and($booking->customer_category)->toBe('government')
         ->and($booking->price_category)->toBe('early_bird')
         ->and($booking->phone)->toBe('+60 12-345 6789')
+        ->and($booking->adult_count)->toBe(2)
+        ->and($booking->children_count)->toBe(1)
+        ->and($booking->infant_count)->toBe(1)
         ->and($booking->created_at?->toDateString())->toBe($entryDate);
 });
 
@@ -51,6 +57,9 @@ test('booking creation rejects invalid categories and inactive salespeople', fun
             'customer_category' => 'government',
             'price_category' => 'normal',
             'phone' => '0123456789',
+            'adult_count' => 1,
+            'children_count' => 0,
+            'infant_count' => 0,
             'buffet_date' => '2026-12-20',
         ])
         ->assertSessionHasErrors('salesperson_id');
@@ -67,6 +76,9 @@ test('booking creation rejects invalid categories and inactive salespeople', fun
             'customer_category' => 'other',
             'price_category' => 'normal',
             'phone' => '0123456789',
+            'adult_count' => 1,
+            'children_count' => 0,
+            'infant_count' => 0,
             'buffet_date' => '2026-12-20',
         ])
         ->assertSessionHasErrors('customer_category');
@@ -89,9 +101,37 @@ test('booking creation rejects unknown price categories', function () {
             'customer_category' => 'government',
             'price_category' => 'special',
             'phone' => '0123456789',
+            'adult_count' => 1,
+            'children_count' => 0,
+            'infant_count' => 0,
             'buffet_date' => '2026-12-20',
         ])
         ->assertSessionHasErrors('price_category');
+
+    $this->assertDatabaseCount('bookings', 0);
+});
+
+test('booking creation requires at least one guest across the age groups', function () {
+    $user = User::factory()->create();
+    $salesperson = Salesperson::create([
+        'name' => 'Alya',
+        'normalized_name' => 'alya',
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('bookings.index'))
+        ->post(route('bookings.store'), [
+            'salesperson_id' => $salesperson->id,
+            'customer_name' => 'Example Customer',
+            'customer_category' => 'government',
+            'price_category' => 'normal',
+            'phone' => '0123456789',
+            'adult_count' => 0,
+            'children_count' => 0,
+            'infant_count' => 0,
+            'buffet_date' => '2026-12-20',
+        ])
+        ->assertSessionHasErrors('adult_count');
 
     $this->assertDatabaseCount('bookings', 0);
 });

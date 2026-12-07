@@ -112,11 +112,6 @@ export default function Bookings({
             <Head title="Bookings" />
 
             <main className="space-y-8 p-4 md:p-8">
-                <Heading
-                    title="Customer bookings"
-                    description="Record customer details and the salesperson handling each booking."
-                />
-
                 <section className="rounded-xl border bg-card p-5 shadow-sm">
                     <p className="text-sm text-muted-foreground">
                         Total booking value
@@ -135,7 +130,7 @@ export default function Bookings({
                     <Heading
                         variant="small"
                         title="Add a booking"
-                        description="Choose the price category quoted by the salesperson."
+                        /*description="Choose the price category quoted by the salesperson."*/
                     />
 
                     <Form
@@ -222,7 +217,7 @@ export default function Bookings({
 
                                 <div className="grid gap-2">
                                     <Label htmlFor="customer_name">
-                                        Company / Client Name
+                                        Company / Guest Name
                                     </Label>
                                     <Input
                                         id="customer_name"

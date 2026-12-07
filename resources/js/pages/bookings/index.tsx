@@ -266,7 +266,7 @@ export default function Bookings({
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="phone">Tel no.</Label>
+                                    <Label htmlFor="phone">Tel No.</Label>
                                     <Input
                                         id="phone"
                                         name="phone"

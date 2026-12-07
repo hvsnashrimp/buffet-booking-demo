@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BuffetPriceRateController;
 use App\Http\Controllers\SalespersonController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,11 @@ Route::middleware('auth')->group(function () {
     Route::post('salespeople', [SalespersonController::class, 'store'])->name('salespeople.store');
     Route::patch('salespeople/{salesperson}', [SalespersonController::class, 'update'])
         ->name('salespeople.update');
+
+    Route::get('buffet-prices', [BuffetPriceRateController::class, 'index'])
+        ->name('buffet-prices.index');
+    Route::put('buffet-prices/{category}', [BuffetPriceRateController::class, 'update'])
+        ->name('buffet-prices.update');
 });
 
 require __DIR__.'/settings.php';

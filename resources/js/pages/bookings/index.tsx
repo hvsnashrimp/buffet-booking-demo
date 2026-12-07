@@ -1,4 +1,5 @@
 import { Form, Head, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import BookingController from '@/actions/App/Http/Controllers/BookingController';
 import SalespersonController from '@/actions/App/Http/Controllers/SalespersonController';
 import Heading from '@/components/heading';
@@ -37,11 +38,19 @@ type Booking = {
     salesperson: Salesperson;
 };
 
+type FixedPriceCategory = 'early_bird' | 'normal' | 'walk_in';
+
+type PriceRate = {
+    adult_price: string | null;
+    children_price: string | null;
+};
+
 type PageProps = {
     bookings: Booking[];
     salespeople: Salesperson[];
     totalAmount: string;
     pricedBookingCount: number;
+    priceRates: Partial<Record<FixedPriceCategory, PriceRate>>;
 };
 
 const categoryLabels: Record<Booking['customer_category'], string> = {
@@ -73,8 +82,30 @@ export default function Bookings({
     salespeople,
     totalAmount,
     pricedBookingCount,
+    priceRates,
 }: PageProps) {
     const newSalespersonForm = useForm({ name: '' });
+    const [priceCategory, setPriceCategory] = useState('');
+    const [adultPrice, setAdultPrice] = useState('');
+    const [childrenPrice, setChildrenPrice] = useState('');
+
+    const updatePriceCategory = (category: string) => {
+        setPriceCategory(category);
+
+        if (
+            category === 'early_bird' ||
+            category === 'normal' ||
+            category === 'walk_in'
+        ) {
+            const rate = priceRates[category];
+            setAdultPrice(rate?.adult_price ?? '');
+            setChildrenPrice(rate?.children_price ?? '');
+            return;
+        }
+
+        setAdultPrice('');
+        setChildrenPrice('');
+    };
 
     return (
         <>
@@ -249,7 +280,7 @@ export default function Bookings({
 
                                 <fieldset className="grid gap-3 md:col-span-2">
                                     <legend className="text-sm font-medium">
-                                        Buffet guests
+                                        Pax
                                     </legend>
                                     <div className="grid gap-4 sm:grid-cols-3">
                                         <div className="grid gap-2">
@@ -307,7 +338,7 @@ export default function Bookings({
 
                                 <fieldset className="grid gap-3 md:col-span-2">
                                     <legend className="text-sm font-medium">
-                                        Price per guest (RM)
+                                        Price (RM)
                                     </legend>
                                     <div className="grid gap-4 sm:grid-cols-3">
                                         <div className="grid gap-2">
@@ -322,6 +353,12 @@ export default function Bookings({
                                                 max={99999999.99}
                                                 step="0.01"
                                                 placeholder="0.00"
+                                                value={adultPrice}
+                                                onChange={(event) =>
+                                                    setAdultPrice(
+                                                        event.target.value,
+                                                    )
+                                                }
                                                 required
                                             />
                                             <InputError
@@ -340,6 +377,12 @@ export default function Bookings({
                                                 max={99999999.99}
                                                 step="0.01"
                                                 placeholder="0.00"
+                                                value={childrenPrice}
+                                                onChange={(event) =>
+                                                    setChildrenPrice(
+                                                        event.target.value,
+                                                    )
+                                                }
                                                 required
                                             />
                                             <InputError
@@ -369,13 +412,18 @@ export default function Bookings({
 
                                 <div className="grid gap-2">
                                     <Label htmlFor="price_category">
-                                        Buffet price category
+                                        Price category
                                     </Label>
                                     <select
                                         id="price_category"
                                         name="price_category"
                                         required
-                                        defaultValue=""
+                                        value={priceCategory}
+                                        onChange={(event) =>
+                                            updatePriceCategory(
+                                                event.target.value,
+                                            )
+                                        }
                                         className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
                                     >
                                         <option value="" disabled>

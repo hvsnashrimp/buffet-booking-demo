@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\BuffetPriceRate;
 use App\Models\Salesperson;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,6 +54,16 @@ class BookingController extends Controller
                 ->whereNotNull('children_price')
                 ->whereNotNull('infant_price')
                 ->count(),
+            'priceRates' => BuffetPriceRate::query()
+                ->whereIn('category', BuffetPriceRate::FIXED_PRICE_CATEGORIES)
+                ->get(['category', 'adult_price', 'children_price'])
+                ->mapWithKeys(fn (BuffetPriceRate $rate): array => [
+                    $rate->category => [
+                        'adult_price' => $rate->adult_price,
+                        'children_price' => $rate->children_price,
+                    ],
+                ])
+                ->all(),
             'salespeople' => Salesperson::query()
                 ->where('is_active', true)
                 ->orderBy('name')

@@ -124,7 +124,7 @@ test('payment details reject invalid payment statuses', function () {
     ]);
 });
 
-test('paid bookings mark both payment portions paid and require amounts to equal the total', function () {
+test('paid bookings record the full amount and require it to equal the total', function () {
     $user = User::factory()->create();
     $salesperson = Salesperson::create([
         'name' => 'Alya',
@@ -146,8 +146,7 @@ test('paid bookings mark both payment portions paid and require amounts to equal
             'infant_price' => '0.00',
             'buffet_date' => '2026-12-20',
             'payment_status' => 'paid',
-            'deposit_amount_received' => '100.00',
-            'balance_amount_received' => '150.00',
+            'deposit_amount_received' => '250.00',
             'receipt_number' => 'RCT-2001',
         ])
         ->assertRedirect(route('bookings.index'));
@@ -157,8 +156,8 @@ test('paid bookings mark both payment portions paid and require amounts to equal
     expect($booking->payment_status)->toBe('paid')
         ->and($booking->deposit_status)->toBe('paid')
         ->and($booking->balance_status)->toBe('paid')
-        ->and($booking->deposit_amount_received)->toBe('100.00')
-        ->and($booking->balance_amount_received)->toBe('150.00');
+        ->and($booking->deposit_amount_received)->toBe('250.00')
+        ->and($booking->balance_amount_received)->toBe('0.00');
 
     $this->from(route('bookings.index'))
         ->post(route('bookings.store'), [
@@ -176,9 +175,8 @@ test('paid bookings mark both payment portions paid and require amounts to equal
             'buffet_date' => '2026-12-20',
             'payment_status' => 'paid',
             'deposit_amount_received' => '100.00',
-            'balance_amount_received' => '149.99',
         ])
-        ->assertSessionHasErrors('balance_amount_received');
+        ->assertSessionHasErrors('deposit_amount_received');
 
     $this->assertDatabaseCount('bookings', 1);
 });

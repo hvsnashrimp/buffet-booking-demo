@@ -70,14 +70,21 @@ const formatRinggit = (amount: string | number) =>
     }).format(Number(amount));
 
 export default function BookingDetails({ booking }: PageProps) {
+    const storedAmountReceived =
+        Number(booking.deposit_amount_received) +
+        Number(booking.balance_amount_received);
     const [paymentStatus, setPaymentStatus] = useState(booking.payment_status);
     const [depositStatus, setDepositStatus] = useState(booking.deposit_status);
     const [balanceStatus, setBalanceStatus] = useState(booking.balance_status);
     const [depositAmountReceived, setDepositAmountReceived] = useState(
-        booking.deposit_amount_received,
+        booking.payment_status === 'paid'
+            ? storedAmountReceived.toFixed(2)
+            : booking.deposit_amount_received,
     );
     const [balanceAmountReceived, setBalanceAmountReceived] = useState(
-        booking.balance_amount_received,
+        booking.payment_status === 'paid'
+            ? '0.00'
+            : booking.balance_amount_received,
     );
     const totalAmountReceived =
         Number(depositAmountReceived) + Number(balanceAmountReceived);
@@ -92,22 +99,13 @@ export default function BookingDetails({ booking }: PageProps) {
         if (status === 'paid') {
             setDepositStatus('paid');
             setBalanceStatus('paid');
-
-            if (booking.total_amount !== null) {
-                const receivedAmount =
+            setDepositAmountReceived(
+                (
                     Number(depositAmountReceived) +
-                    Number(balanceAmountReceived);
-
-                if (
-                    Math.round(receivedAmount * 100) !==
-                    Math.round(Number(booking.total_amount) * 100)
-                ) {
-                    setDepositAmountReceived(
-                        Number(booking.total_amount).toFixed(2),
-                    );
-                    setBalanceAmountReceived('0.00');
-                }
-            }
+                    Number(balanceAmountReceived)
+                ).toFixed(2),
+            );
+            setBalanceAmountReceived('0.00');
         } else {
             setDepositStatus('unpaid');
             setBalanceStatus('unpaid');
@@ -222,39 +220,6 @@ export default function BookingDetails({ booking }: PageProps) {
                                 </div>
                                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                                     <div className="grid gap-2">
-                                        <Label htmlFor="payment_status">
-                                            Payment status
-                                        </Label>
-                                        <select
-                                            id="payment_status"
-                                            name="payment_status"
-                                            value={paymentStatus}
-                                            onChange={(event) => {
-                                                const status =
-                                                    event.target.value;
-                                                if (
-                                                    status === 'paid' ||
-                                                    status === 'unpaid'
-                                                ) {
-                                                    updatePaymentStatus(status);
-                                                }
-                                            }}
-                                            required
-                                            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
-                                        >
-                                            <option value="unpaid">
-                                                Unpaid
-                                            </option>
-                                            <option value="paid">
-                                                Paid in full
-                                            </option>
-                                        </select>
-                                        <InputError
-                                            message={errors.payment_status}
-                                        />
-                                    </div>
-
-                                    <div className="grid gap-2">
                                         <Label htmlFor="receipt_number">
                                             Receipt no.
                                         </Label>
@@ -270,6 +235,70 @@ export default function BookingDetails({ booking }: PageProps) {
                                             message={errors.receipt_number}
                                         />
                                     </div>
+
+                                    <fieldset className="grid gap-3 lg:col-span-3">
+                                        <legend className="text-sm font-medium">
+                                            Payment status
+                                        </legend>
+                                        <div className="grid gap-3 sm:grid-cols-2">
+                                            <label
+                                                htmlFor="payment_status_paid"
+                                                className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 ${
+                                                    paymentStatus === 'paid'
+                                                        ? 'border-primary bg-primary/5'
+                                                        : ''
+                                                }`}
+                                            >
+                                                <input
+                                                    id="payment_status_paid"
+                                                    type="radio"
+                                                    name="payment_status"
+                                                    value="paid"
+                                                    checked={
+                                                        paymentStatus === 'paid'
+                                                    }
+                                                    onChange={() =>
+                                                        updatePaymentStatus(
+                                                            'paid',
+                                                        )
+                                                    }
+                                                    required
+                                                    className="accent-primary"
+                                                />
+                                                <span>Paid</span>
+                                            </label>
+                                            <label
+                                                htmlFor="payment_status_unpaid"
+                                                className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 ${
+                                                    paymentStatus === 'unpaid'
+                                                        ? 'border-primary bg-primary/5'
+                                                        : ''
+                                                }`}
+                                            >
+                                                <input
+                                                    id="payment_status_unpaid"
+                                                    type="radio"
+                                                    name="payment_status"
+                                                    value="unpaid"
+                                                    checked={
+                                                        paymentStatus ===
+                                                        'unpaid'
+                                                    }
+                                                    onChange={() =>
+                                                        updatePaymentStatus(
+                                                            'unpaid',
+                                                        )
+                                                    }
+                                                    required
+                                                    className="accent-primary"
+                                                />
+                                                <span>Unpaid</span>
+                                            </label>
+                                        </div>
+                                        <InputError
+                                            message={errors.payment_status}
+                                        />
+                                    </fieldset>
 
                                     {paymentStatus === 'unpaid' ? (
                                         <>
@@ -348,62 +377,92 @@ export default function BookingDetails({ booking }: PageProps) {
                                             </div>
                                         </>
                                     ) : (
-                                        <p className="text-sm text-muted-foreground lg:col-span-3">
-                                            Deposit and balance are marked paid.
-                                        </p>
+                                        <div className="grid gap-2 lg:col-span-3">
+                                            <Label htmlFor="deposit_amount_received">
+                                                Full amount paid
+                                            </Label>
+                                            <Input
+                                                id="deposit_amount_received"
+                                                name="deposit_amount_received"
+                                                type="number"
+                                                min={0}
+                                                max="99999999999999.99"
+                                                step="0.01"
+                                                value={depositAmountReceived}
+                                                onChange={(event) =>
+                                                    setDepositAmountReceived(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                required
+                                            />
+                                            <InputError
+                                                message={
+                                                    errors.deposit_amount_received
+                                                }
+                                            />
+                                            <p className="text-xs text-muted-foreground">
+                                                Enter the amount paid. It must
+                                                match the booking total.
+                                            </p>
+                                        </div>
                                     )}
 
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="deposit_amount_received">
-                                            Deposit received
-                                        </Label>
-                                        <Input
-                                            id="deposit_amount_received"
-                                            name="deposit_amount_received"
-                                            type="number"
-                                            min={0}
-                                            max="99999999999999.99"
-                                            step="0.01"
-                                            value={depositAmountReceived}
-                                            onChange={(event) =>
-                                                setDepositAmountReceived(
-                                                    event.target.value,
-                                                )
-                                            }
-                                            required
-                                        />
-                                        <InputError
-                                            message={
-                                                errors.deposit_amount_received
-                                            }
-                                        />
-                                    </div>
+                                    {paymentStatus === 'unpaid' && (
+                                        <>
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="deposit_amount_received">
+                                                    Deposit received
+                                                </Label>
+                                                <Input
+                                                    id="deposit_amount_received"
+                                                    name="deposit_amount_received"
+                                                    type="number"
+                                                    min={0}
+                                                    max="99999999999999.99"
+                                                    step="0.01"
+                                                    value={depositAmountReceived}
+                                                    onChange={(event) =>
+                                                        setDepositAmountReceived(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                    required
+                                                />
+                                                <InputError
+                                                    message={
+                                                        errors.deposit_amount_received
+                                                    }
+                                                />
+                                            </div>
 
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="balance_amount_received">
-                                            Balance received
-                                        </Label>
-                                        <Input
-                                            id="balance_amount_received"
-                                            name="balance_amount_received"
-                                            type="number"
-                                            min={0}
-                                            max="99999999999999.99"
-                                            step="0.01"
-                                            value={balanceAmountReceived}
-                                            onChange={(event) =>
-                                                setBalanceAmountReceived(
-                                                    event.target.value,
-                                                )
-                                            }
-                                            required
-                                        />
-                                        <InputError
-                                            message={
-                                                errors.balance_amount_received
-                                            }
-                                        />
-                                    </div>
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="balance_amount_received">
+                                                    Balance received
+                                                </Label>
+                                                <Input
+                                                    id="balance_amount_received"
+                                                    name="balance_amount_received"
+                                                    type="number"
+                                                    min={0}
+                                                    max="99999999999999.99"
+                                                    step="0.01"
+                                                    value={balanceAmountReceived}
+                                                    onChange={(event) =>
+                                                        setBalanceAmountReceived(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                    required
+                                                />
+                                                <InputError
+                                                    message={
+                                                        errors.balance_amount_received
+                                                    }
+                                                />
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
 
                                 <Button disabled={processing}>

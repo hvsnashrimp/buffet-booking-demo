@@ -129,7 +129,12 @@ class BookingController extends Controller
                 Rule::in(['paid', 'unpaid']),
             ],
             'deposit_amount_received' => ['required', 'numeric', 'min:0', 'max:99999999999999.99'],
-            'balance_amount_received' => ['required', 'numeric', 'min:0', 'max:99999999999999.99'],
+            'balance_amount_received' => [
+                Rule::requiredIf($request->input('payment_status') === 'unpaid'),
+                'numeric',
+                'min:0',
+                'max:99999999999999.99',
+            ],
             'receipt_number' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -142,7 +147,7 @@ class BookingController extends Controller
             $booking->infant_price ?? 0,
         );
         $amountsReceivedInCents = $this->amountInCents((string) $validated['deposit_amount_received'])
-            + $this->amountInCents((string) $validated['balance_amount_received']);
+            + $this->amountInCents((string) ($validated['balance_amount_received'] ?? '0.00'));
 
         $this->validatePaymentAmounts(
             (string) $validated['payment_status'],
@@ -166,6 +171,7 @@ class BookingController extends Controller
         $validated['balance_status'] = $validated['payment_status'] === 'paid'
             ? 'paid'
             : (string) $validated['balance_status'];
+        $validated['balance_amount_received'] ??= '0.00';
 
         $booking->update($validated);
 
@@ -202,7 +208,12 @@ class BookingController extends Controller
                 Rule::in(['paid', 'unpaid']),
             ],
             'deposit_amount_received' => ['required', 'numeric', 'min:0', 'max:99999999999999.99'],
-            'balance_amount_received' => ['required', 'numeric', 'min:0', 'max:99999999999999.99'],
+            'balance_amount_received' => [
+                Rule::requiredIf($request->input('payment_status') === 'unpaid'),
+                'numeric',
+                'min:0',
+                'max:99999999999999.99',
+            ],
             'receipt_number' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -221,7 +232,7 @@ class BookingController extends Controller
             (string) $validated['infant_price'],
         );
         $amountsReceivedInCents = $this->amountInCents((string) $validated['deposit_amount_received'])
-            + $this->amountInCents((string) $validated['balance_amount_received']);
+            + $this->amountInCents((string) ($validated['balance_amount_received'] ?? '0.00'));
 
         $this->validatePaymentAmounts(
             (string) $validated['payment_status'],
@@ -245,6 +256,7 @@ class BookingController extends Controller
         $validated['balance_status'] = $validated['payment_status'] === 'paid'
             ? 'paid'
             : (string) $validated['balance_status'];
+        $validated['balance_amount_received'] ??= '0.00';
 
         Booking::create($validated);
 
@@ -284,7 +296,7 @@ class BookingController extends Controller
 
         if ($paymentStatus === 'paid' && $amountsReceivedInCents !== $totalAmountInCents) {
             throw ValidationException::withMessages([
-                'balance_amount_received' => 'Deposit and balance received must equal the booking total when marked paid.',
+                'deposit_amount_received' => 'The amount received must equal the booking total when marked paid.',
             ]);
         }
 

@@ -18,6 +18,11 @@ test('authenticated users can create a booking with salesperson-selected price c
     $this->actingAs($user)
         ->post(route('bookings.store'), [
             'salesperson_id' => $salesperson->id,
+            'payment_status' => 'unpaid',
+            'deposit_status' => 'unpaid',
+            'balance_status' => 'unpaid',
+            'deposit_amount_received' => '0.00',
+            'balance_amount_received' => '0.00',
             'customer_name' => 'Example Customer',
             'customer_category' => 'government',
             'price_category' => 'early_bird',
@@ -67,6 +72,11 @@ test('booking creation rejects invalid categories and inactive salespeople', fun
         ->from(route('bookings.index'))
         ->post(route('bookings.store'), [
             'salesperson_id' => $inactiveSalesperson->id,
+            'payment_status' => 'unpaid',
+            'deposit_status' => 'unpaid',
+            'balance_status' => 'unpaid',
+            'deposit_amount_received' => '0.00',
+            'balance_amount_received' => '0.00',
             'customer_name' => 'Example Customer',
             'customer_category' => 'government',
             'price_category' => 'normal',
@@ -89,6 +99,11 @@ test('booking creation rejects invalid categories and inactive salespeople', fun
     $this->from(route('bookings.index'))
         ->post(route('bookings.store'), [
             'salesperson_id' => $activeSalesperson->id,
+            'payment_status' => 'unpaid',
+            'deposit_status' => 'unpaid',
+            'balance_status' => 'unpaid',
+            'deposit_amount_received' => '0.00',
+            'balance_amount_received' => '0.00',
             'customer_name' => 'Example Customer',
             'customer_category' => 'other',
             'price_category' => 'normal',
@@ -117,6 +132,11 @@ test('booking creation rejects unknown price categories', function () {
         ->from(route('bookings.index'))
         ->post(route('bookings.store'), [
             'salesperson_id' => $salesperson->id,
+            'payment_status' => 'unpaid',
+            'deposit_status' => 'unpaid',
+            'balance_status' => 'unpaid',
+            'deposit_amount_received' => '0.00',
+            'balance_amount_received' => '0.00',
             'customer_name' => 'Example Customer',
             'customer_category' => 'government',
             'price_category' => 'special',
@@ -145,6 +165,11 @@ test('booking creation requires at least one guest across the age groups', funct
         ->from(route('bookings.index'))
         ->post(route('bookings.store'), [
             'salesperson_id' => $salesperson->id,
+            'payment_status' => 'unpaid',
+            'deposit_status' => 'unpaid',
+            'balance_status' => 'unpaid',
+            'deposit_amount_received' => '0.00',
+            'balance_amount_received' => '0.00',
             'customer_name' => 'Example Customer',
             'customer_category' => 'government',
             'price_category' => 'normal',

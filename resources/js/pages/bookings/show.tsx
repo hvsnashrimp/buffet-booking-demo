@@ -30,8 +30,6 @@ type Booking = {
     total_amount: string | null;
     buffet_date: string | null;
     payment_status: 'paid' | 'unpaid';
-    deposit_status: 'paid' | 'unpaid';
-    balance_status: 'paid' | 'unpaid';
     deposit_amount_received: string;
     balance_amount_received: string;
     receipt_number: string | null;
@@ -74,8 +72,6 @@ export default function BookingDetails({ booking }: PageProps) {
         Number(booking.deposit_amount_received) +
         Number(booking.balance_amount_received);
     const [paymentStatus, setPaymentStatus] = useState(booking.payment_status);
-    const [depositStatus, setDepositStatus] = useState(booking.deposit_status);
-    const [balanceStatus, setBalanceStatus] = useState(booking.balance_status);
     const [depositAmountReceived, setDepositAmountReceived] = useState(
         booking.payment_status === 'paid'
             ? storedAmountReceived.toFixed(2)
@@ -97,8 +93,6 @@ export default function BookingDetails({ booking }: PageProps) {
         setPaymentStatus(status);
 
         if (status === 'paid') {
-            setDepositStatus('paid');
-            setBalanceStatus('paid');
             setDepositAmountReceived(
                 (
                     Number(depositAmountReceived) +
@@ -106,9 +100,6 @@ export default function BookingDetails({ booking }: PageProps) {
                 ).toFixed(2),
             );
             setBalanceAmountReceived('0.00');
-        } else {
-            setDepositStatus('unpaid');
-            setBalanceStatus('unpaid');
         }
     };
 
@@ -300,83 +291,7 @@ export default function BookingDetails({ booking }: PageProps) {
                                         />
                                     </fieldset>
 
-                                    {paymentStatus === 'unpaid' ? (
-                                        <>
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="deposit_status">
-                                                    Deposit status
-                                                </Label>
-                                                <select
-                                                    id="deposit_status"
-                                                    name="deposit_status"
-                                                    value={depositStatus}
-                                                    onChange={(event) => {
-                                                        const status =
-                                                            event.target.value;
-                                                        if (
-                                                            status === 'paid' ||
-                                                            status === 'unpaid'
-                                                        ) {
-                                                            setDepositStatus(
-                                                                status,
-                                                            );
-                                                        }
-                                                    }}
-                                                    required
-                                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
-                                                >
-                                                    <option value="unpaid">
-                                                        Unpaid
-                                                    </option>
-                                                    <option value="paid">
-                                                        Paid
-                                                    </option>
-                                                </select>
-                                                <InputError
-                                                    message={
-                                                        errors.deposit_status
-                                                    }
-                                                />
-                                            </div>
-
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="balance_status">
-                                                    Balance status
-                                                </Label>
-                                                <select
-                                                    id="balance_status"
-                                                    name="balance_status"
-                                                    value={balanceStatus}
-                                                    onChange={(event) => {
-                                                        const status =
-                                                            event.target.value;
-                                                        if (
-                                                            status === 'paid' ||
-                                                            status === 'unpaid'
-                                                        ) {
-                                                            setBalanceStatus(
-                                                                status,
-                                                            );
-                                                        }
-                                                    }}
-                                                    required
-                                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
-                                                >
-                                                    <option value="unpaid">
-                                                        Unpaid
-                                                    </option>
-                                                    <option value="paid">
-                                                        Paid
-                                                    </option>
-                                                </select>
-                                                <InputError
-                                                    message={
-                                                        errors.balance_status
-                                                    }
-                                                />
-                                            </div>
-                                        </>
-                                    ) : (
+                                    {paymentStatus === 'paid' && (
                                         <div className="grid gap-2 lg:col-span-3">
                                             <Label htmlFor="deposit_amount_received">
                                                 Full amount paid

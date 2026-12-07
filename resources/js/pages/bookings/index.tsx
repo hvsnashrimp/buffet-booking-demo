@@ -865,23 +865,6 @@ export default function Bookings({
                                                             ? 'Paid in full'
                                                             : 'Unpaid'}
                                                     </span>
-                                                    {booking.payment_status ===
-                                                        'unpaid' && (
-                                                        <>
-                                                            <span className="rounded-full border px-2.5 py-1">
-                                                                Deposit:{' '}
-                                                                {
-                                                                    booking.deposit_status
-                                                                }
-                                                            </span>
-                                                            <span className="rounded-full border px-2.5 py-1">
-                                                                Balance:{' '}
-                                                                {
-                                                                    booking.balance_status
-                                                                }
-                                                            </span>
-                                                        </>
-                                                    )}
                                                 </div>
                                             </div>
                                         </article>

@@ -39,8 +39,6 @@ type Booking = {
     total_amount: string | null;
     buffet_date: string | null;
     payment_status: 'paid' | 'unpaid';
-    deposit_status: 'paid' | 'unpaid';
-    balance_status: 'paid' | 'unpaid';
     deposit_amount_received: string;
     balance_amount_received: string;
     salesperson: Salesperson;
@@ -103,12 +101,6 @@ export default function Bookings({
     const [paymentStatus, setPaymentStatus] = useState<'paid' | 'unpaid'>(
         'unpaid',
     );
-    const [depositStatus, setDepositStatus] = useState<'paid' | 'unpaid'>(
-        'unpaid',
-    );
-    const [balanceStatus, setBalanceStatus] = useState<'paid' | 'unpaid'>(
-        'unpaid',
-    );
     const [depositAmountReceived, setDepositAmountReceived] = useState('0.00');
     const [balanceAmountReceived, setBalanceAmountReceived] = useState('0.00');
 
@@ -123,8 +115,6 @@ export default function Bookings({
         setPaymentStatus(status);
 
         if (status === 'paid') {
-            setDepositStatus('paid');
-            setBalanceStatus('paid');
             setDepositAmountReceived(
                 (
                     Number(depositAmountReceived) +
@@ -132,9 +122,6 @@ export default function Bookings({
                 ).toFixed(2),
             );
             setBalanceAmountReceived('0.00');
-        } else {
-            setDepositStatus('unpaid');
-            setBalanceStatus('unpaid');
         }
     };
 
@@ -174,8 +161,6 @@ export default function Bookings({
                             ]}
                             onSuccess={() => {
                                 setPaymentStatus('unpaid');
-                                setDepositStatus('unpaid');
-                                setBalanceStatus('unpaid');
                                 setDepositAmountReceived('0.00');
                                 setBalanceAmountReceived('0.00');
                             }}

@@ -42,8 +42,6 @@ class BookingController extends Controller
                         : (string) $booking->getAttribute('total_amount'),
                     'buffet_date' => $booking->buffet_date?->toDateString(),
                     'payment_status' => $booking->payment_status,
-                    'deposit_status' => $booking->deposit_status,
-                    'balance_status' => $booking->balance_status,
                     'deposit_amount_received' => $booking->deposit_amount_received,
                     'balance_amount_received' => $booking->balance_amount_received,
                     'salesperson' => [
@@ -103,8 +101,6 @@ class BookingController extends Controller
                     : (string) $booking->getAttribute('total_amount'),
                 'buffet_date' => $booking->buffet_date?->toDateString(),
                 'payment_status' => $booking->payment_status,
-                'deposit_status' => $booking->deposit_status,
-                'balance_status' => $booking->balance_status,
                 'deposit_amount_received' => $booking->deposit_amount_received,
                 'balance_amount_received' => $booking->balance_amount_received,
                 'receipt_number' => $booking->receipt_number,
@@ -120,14 +116,6 @@ class BookingController extends Controller
     {
         $validated = $request->validate([
             'payment_status' => ['required', Rule::in(['paid', 'unpaid'])],
-            'deposit_status' => [
-                Rule::requiredIf($request->input('payment_status') === 'unpaid'),
-                Rule::in(['paid', 'unpaid']),
-            ],
-            'balance_status' => [
-                Rule::requiredIf($request->input('payment_status') === 'unpaid'),
-                Rule::in(['paid', 'unpaid']),
-            ],
             'deposit_amount_received' => ['required', 'numeric', 'min:0', 'max:99999999999999.99'],
             'balance_amount_received' => [
                 Rule::requiredIf($request->input('payment_status') === 'unpaid'),
@@ -155,22 +143,6 @@ class BookingController extends Controller
             $amountsReceivedInCents,
         );
 
-        if (
-            $validated['payment_status'] === 'unpaid'
-            && ($validated['deposit_status'] ?? null) === 'paid'
-            && ($validated['balance_status'] ?? null) === 'paid'
-        ) {
-            throw ValidationException::withMessages([
-                'payment_status' => 'Select Paid when both deposit and balance are paid.',
-            ]);
-        }
-
-        $validated['deposit_status'] = $validated['payment_status'] === 'paid'
-            ? 'paid'
-            : (string) $validated['deposit_status'];
-        $validated['balance_status'] = $validated['payment_status'] === 'paid'
-            ? 'paid'
-            : (string) $validated['balance_status'];
         $validated['balance_amount_received'] ??= '0.00';
 
         $booking->update($validated);
@@ -199,14 +171,6 @@ class BookingController extends Controller
             'infant_price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'buffet_date' => ['required', 'date'],
             'payment_status' => ['required', Rule::in(['paid', 'unpaid'])],
-            'deposit_status' => [
-                Rule::requiredIf($request->input('payment_status') === 'unpaid'),
-                Rule::in(['paid', 'unpaid']),
-            ],
-            'balance_status' => [
-                Rule::requiredIf($request->input('payment_status') === 'unpaid'),
-                Rule::in(['paid', 'unpaid']),
-            ],
             'deposit_amount_received' => ['required', 'numeric', 'min:0', 'max:99999999999999.99'],
             'balance_amount_received' => [
                 Rule::requiredIf($request->input('payment_status') === 'unpaid'),
@@ -240,22 +204,6 @@ class BookingController extends Controller
             $amountsReceivedInCents,
         );
 
-        if (
-            $validated['payment_status'] === 'unpaid'
-            && ($validated['deposit_status'] ?? null) === 'paid'
-            && ($validated['balance_status'] ?? null) === 'paid'
-        ) {
-            throw ValidationException::withMessages([
-                'payment_status' => 'Select Paid when both deposit and balance are paid.',
-            ]);
-        }
-
-        $validated['deposit_status'] = $validated['payment_status'] === 'paid'
-            ? 'paid'
-            : (string) $validated['deposit_status'];
-        $validated['balance_status'] = $validated['payment_status'] === 'paid'
-            ? 'paid'
-            : (string) $validated['balance_status'];
         $validated['balance_amount_received'] ??= '0.00';
 
         Booking::create($validated);

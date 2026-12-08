@@ -169,7 +169,7 @@ export default function Bookings({
                             {({ processing, errors }) => (
                                 <>
                                     <fieldset className="grid gap-4 rounded-lg border p-4 md:col-span-2">
-                                        <legend className="px-1 text-sm font-medium">
+                                        <legend className="px-0 text-[16px] font-bold">
                                             Salesperson
                                         </legend>
                                         <div className="grid gap-3 sm:grid-cols-2">

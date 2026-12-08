@@ -41,6 +41,7 @@ type Booking = {
     payment_status: 'paid' | 'unpaid';
     deposit_amount_received: string;
     balance_amount_received: string;
+    remarks: string | null;
     salesperson: Salesperson;
 };
 
@@ -103,6 +104,7 @@ export default function Bookings({
     );
     const [depositAmountReceived, setDepositAmountReceived] = useState('0.00');
     const [balanceAmountReceived, setBalanceAmountReceived] = useState('0.00');
+    const [salespersonId, setSalespersonId] = useState('');
 
     const calculatedTotalAmount =
         adultPrice !== '' && childrenPrice !== '' && infantPrice !== ''
@@ -150,6 +152,89 @@ export default function Bookings({
             <main className="grid gap-8 p-4 md:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] lg:items-start">
                 <div className="space-y-8">
                     <section className="rounded-xl border p-6">
+                        <Heading variant="small" title="Salesperson" />
+                        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-2">
+                                <Label htmlFor="selected_salesperson_id">
+                                    Select salesperson
+                                </Label>
+                                <select
+                                    id="selected_salesperson_id"
+                                    value={salespersonId}
+                                    onChange={(event) =>
+                                        setSalespersonId(event.target.value)
+                                    }
+                                    required
+                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                                >
+                                    <option value="" disabled>
+                                        Select a salesperson
+                                    </option>
+                                    {salespeople.map((salesperson) => (
+                                        <option
+                                            key={salesperson.id}
+                                            value={salesperson.id}
+                                        >
+                                            {salesperson.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="new_salesperson_name">
+                                    Add salesperson
+                                </Label>
+                                <div className="flex gap-2">
+                                    <Input
+                                        id="new_salesperson_name"
+                                        value={newSalespersonForm.data.name}
+                                        onChange={(event) =>
+                                            newSalespersonForm.setData(
+                                                'name',
+                                                event.target.value,
+                                            )
+                                        }
+                                        maxLength={255}
+                                        placeholder="New salesperson name"
+                                        aria-label="New salesperson name"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={
+                                            newSalespersonForm.processing ||
+                                            !newSalespersonForm.data.name.trim()
+                                        }
+                                        onClick={() =>
+                                            newSalespersonForm.post(
+                                                SalespersonController.store()
+                                                    .url,
+                                                {
+                                                    preserveScroll: true,
+                                                    onSuccess: () =>
+                                                        newSalespersonForm.reset(),
+                                                },
+                                            )
+                                        }
+                                    >
+                                        Add
+                                    </Button>
+                                </div>
+                                <InputError
+                                    message={
+                                        newSalespersonForm.errors.name
+                                    }
+                                />
+                            </div>
+                        </div>
+                        {salespeople.length === 0 && (
+                            <p className="mt-3 text-sm text-muted-foreground">
+                                Add a salesperson to continue.
+                            </p>
+                        )}
+                    </section>
+
+                    <section className="rounded-xl border p-6">
                         <Heading variant="small" title="Add a booking" />
                         <Form
                             {...BookingController.store.form()}
@@ -158,6 +243,7 @@ export default function Bookings({
                                 'customer_name',
                                 'phone',
                                 'receipt_number',
+                                'remarks',
                             ]}
                             onSuccess={() => {
                                 setPaymentStatus('');
@@ -340,6 +426,7 @@ export default function Bookings({
                                                     message={errors.phone}
                                                 />
                                             </div>
+
                                         </div>
 
                                         <fieldset className="grid gap-3 rounded-lg border p-4 md:col-span-2">
@@ -560,6 +647,23 @@ export default function Bookings({
                                                 </div>
                                             </div>
                                         </fieldset>
+
+                                        <div className="grid gap-2 md:col-span-2">
+                                            <Label htmlFor="remarks">
+                                                Remarks
+                                            </Label>
+                                            <textarea
+                                                id="remarks"
+                                                name="remarks"
+                                                rows={4}
+                                                maxLength={5000}
+                                                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs"
+                                                placeholder="Optional notes"
+                                            />
+                                            <InputError
+                                                message={errors.remarks}
+                                            />
+                                        </div>
 
                                         <div className="rounded-lg bg-muted/50 p-4 md:col-span-2">
                                             <p className="text-sm text-muted-foreground">

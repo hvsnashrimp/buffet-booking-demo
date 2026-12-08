@@ -25,6 +25,7 @@ test('authenticated users can create a booking with salesperson-selected price c
             'customer_category' => 'government',
             'price_category' => 'early_bird',
             'phone' => '+60 12-345 6789',
+            'remarks' => 'Vegetarian meals requested',
             'adult_count' => 2,
             'children_count' => 1,
             'infant_count' => 1,
@@ -42,6 +43,7 @@ test('authenticated users can create a booking with salesperson-selected price c
         ->and($booking->customer_category)->toBe('government')
         ->and($booking->price_category)->toBe('early_bird')
         ->and($booking->phone)->toBe('+60 12-345 6789')
+        ->and($booking->remarks)->toBe('Vegetarian meals requested')
         ->and($booking->adult_count)->toBe(2)
         ->and($booking->children_count)->toBe(1)
         ->and($booking->infant_count)->toBe(1)

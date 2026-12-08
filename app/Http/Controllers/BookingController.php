@@ -44,6 +44,7 @@ class BookingController extends Controller
                     'payment_status' => $booking->payment_status,
                     'deposit_amount_received' => $booking->deposit_amount_received,
                     'balance_amount_received' => $booking->balance_amount_received,
+                    'remarks' => $booking->remarks,
                     'salesperson' => [
                         'id' => $booking->salesperson->id,
                         'name' => $booking->salesperson->name,
@@ -104,6 +105,7 @@ class BookingController extends Controller
                 'deposit_amount_received' => $booking->deposit_amount_received,
                 'balance_amount_received' => $booking->balance_amount_received,
                 'receipt_number' => $booking->receipt_number,
+                'remarks' => $booking->remarks,
                 'salesperson' => [
                     'id' => $booking->salesperson->id,
                     'name' => $booking->salesperson->name,
@@ -179,6 +181,7 @@ class BookingController extends Controller
                 'max:99999999999999.99',
             ],
             'receipt_number' => ['nullable', 'string', 'max:100'],
+            'remarks' => ['nullable', 'string', 'max:5000'],
         ]);
 
         if ($validated['adult_count'] + $validated['children_count'] + $validated['infant_count'] < 1) {

@@ -33,6 +33,7 @@ type Booking = {
     deposit_amount_received: string;
     balance_amount_received: string;
     receipt_number: string | null;
+    remarks: string | null;
     salesperson: {
         id: number;
         name: string;
@@ -169,6 +170,12 @@ export default function BookingDetails({ booking }: PageProps) {
                                           booking.price_category
                                       ]
                                     : 'Not set'}
+                            </dd>
+                        </div>
+                        <div className="sm:col-span-2 lg:col-span-3">
+                            <dt className="text-muted-foreground">Remarks</dt>
+                            <dd className="mt-1 whitespace-pre-wrap font-medium">
+                                {booking.remarks || 'No remarks'}
                             </dd>
                         </div>
                     </dl>

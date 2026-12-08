@@ -669,7 +669,9 @@ export default function Bookings({
                                                     min={0}
                                                     max="99999999999999.99"
                                                     step="0.01"
-                                                    value={depositAmountReceived}
+                                                    value={
+                                                        depositAmountReceived
+                                                    }
                                                     onChange={(event) =>
                                                         setDepositAmountReceived(
                                                             event.target.value,
@@ -703,7 +705,9 @@ export default function Bookings({
                                                         min={0}
                                                         max="99999999999999.99"
                                                         step="0.01"
-                                                        value={depositAmountReceived}
+                                                        value={
+                                                            depositAmountReceived
+                                                        }
                                                         onChange={(event) =>
                                                             setDepositAmountReceived(
                                                                 event.target
@@ -730,7 +734,9 @@ export default function Bookings({
                                                         min={0}
                                                         max="99999999999999.99"
                                                         step="0.01"
-                                                        value={balanceAmountReceived}
+                                                        value={
+                                                            balanceAmountReceived
+                                                        }
                                                         onChange={(event) =>
                                                             setBalanceAmountReceived(
                                                                 event.target

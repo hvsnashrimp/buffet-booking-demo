@@ -254,113 +254,17 @@ export default function Bookings({
                         >
                             {({ processing, errors }) => (
                                 <>
-                                    <fieldset className="grid gap-4 rounded-lg border p-4 md:col-span-2">
-                                        <legend className="px-0 text-[16px] font-bold">
-                                            Salesperson
-                                        </legend>
-                                        <div className="grid gap-3 sm:grid-cols-2">
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="salesperson_id">
-                                                    Select salesperson
-                                                </Label>
-                                                <select
-                                                    id="salesperson_id"
-                                                    name="salesperson_id"
-                                                    required
-                                                    defaultValue=""
-                                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
-                                                >
-                                                    <option value="" disabled>
-                                                        Select a salesperson
-                                                    </option>
-                                                    {salespeople.map(
-                                                        (salesperson) => (
-                                                            <option
-                                                                key={
-                                                                    salesperson.id
-                                                                }
-                                                                value={
-                                                                    salesperson.id
-                                                                }
-                                                            >
-                                                                {
-                                                                    salesperson.name
-                                                                }
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                                <InputError
-                                                    message={
-                                                        errors.salesperson_id
-                                                    }
-                                                />
-                                            </div>
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="new_salesperson_name">
-                                                    Add salesperson
-                                                </Label>
-                                                <div className="flex gap-2">
-                                                    <Input
-                                                        id="new_salesperson_name"
-                                                        value={
-                                                            newSalespersonForm
-                                                                .data.name
-                                                        }
-                                                        onChange={(event) =>
-                                                            newSalespersonForm.setData(
-                                                                'name',
-                                                                event.target
-                                                                    .value,
-                                                            )
-                                                        }
-                                                        maxLength={255}
-                                                        placeholder="New salesperson name"
-                                                        aria-label="New salesperson name"
-                                                    />
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        disabled={
-                                                            newSalespersonForm.processing ||
-                                                            !newSalespersonForm.data.name.trim()
-                                                        }
-                                                        onClick={() =>
-                                                            newSalespersonForm.post(
-                                                                SalespersonController.store()
-                                                                    .url,
-                                                                {
-                                                                    preserveScroll: true,
-                                                                    onSuccess:
-                                                                        () =>
-                                                                            newSalespersonForm.reset(),
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Add
-                                                    </Button>
-                                                </div>
-                                                <InputError
-                                                    message={
-                                                        newSalespersonForm
-                                                            .errors.name
-                                                    }
-                                                />
-                                            </div>
-                                        </div>
-                                        {salespeople.length === 0 && (
-                                            <p className="text-sm text-muted-foreground">
-                                                Add a salesperson to continue.
-                                            </p>
-                                        )}
-                                    </fieldset>
+                                    <input
+                                        type="hidden"
+                                        name="salesperson_id"
+                                        value={salespersonId}
+                                    />
 
                                     <fieldset className="grid gap-5 rounded-lg border p-4 md:col-span-2 md:grid-cols-2">
                                         <legend className="px-1 text-sm font-medium">
                                             Customer details
                                         </legend>
-                                        <div className="grid gap-5 md:col-span-2 md:grid-cols-2">
+                                        <div className="grid w-full min-w-0 gap-5 md:col-span-2 md:grid-cols-2">
                                             <div className="grid gap-2">
                                                 <Label htmlFor="customer_name">
                                                     Company / Guest Name
@@ -410,7 +314,7 @@ export default function Bookings({
                                                 />
                                             </div>
 
-                                            <div className="grid gap-2">
+                                            <div className="grid w-full min-w-0 gap-2 md:col-span-2">
                                                 <Label htmlFor="phone">
                                                     Tel No.
                                                 </Label>
@@ -429,8 +333,8 @@ export default function Bookings({
 
                                         </div>
 
-                                        <fieldset className="grid gap-3 rounded-lg border p-4 md:col-span-2">
-                                            <legend className="text-sm font-medium">
+                                        <fieldset className="grid w-full min-w-0 gap-3 rounded-lg border p-4 md:col-span-2">
+                                            <legend className="-ml-4 text-sm font-medium">
                                                 Pax
                                             </legend>
                                             <div className="grid gap-4 sm:grid-cols-3">
@@ -559,7 +463,7 @@ export default function Bookings({
                                             />
                                         </div>
 
-                                        <fieldset className="grid gap-3 rounded-lg border p-4 md:col-span-2">
+                                        <fieldset className="grid w-full min-w-0 gap-3 rounded-lg border p-4 md:col-span-2">
                                             <legend className="text-sm font-medium">
                                                 Price (RM)
                                             </legend>

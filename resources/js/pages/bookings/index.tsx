@@ -98,8 +98,8 @@ export default function Bookings({
     const [adultCount, setAdultCount] = useState('0');
     const [childrenCount, setChildrenCount] = useState('0');
     const [infantCount, setInfantCount] = useState('0');
-    const [paymentStatus, setPaymentStatus] = useState<'paid' | 'unpaid'>(
-        'unpaid',
+    const [paymentStatus, setPaymentStatus] = useState<'paid' | 'unpaid' | ''>(
+        '',
     );
     const [depositAmountReceived, setDepositAmountReceived] = useState('0.00');
     const [balanceAmountReceived, setBalanceAmountReceived] = useState('0.00');
@@ -160,7 +160,7 @@ export default function Bookings({
                                 'receipt_number',
                             ]}
                             onSuccess={() => {
-                                setPaymentStatus('unpaid');
+                                setPaymentStatus('');
                                 setDepositAmountReceived('0.00');
                                 setBalanceAmountReceived('0.00');
                             }}
@@ -696,7 +696,7 @@ export default function Bookings({
                                             <>
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="deposit_amount_received">
-                                                        Deposit received
+                                                        Deposit
                                                     </Label>
                                                     <Input
                                                         id="deposit_amount_received"
@@ -725,7 +725,7 @@ export default function Bookings({
 
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="balance_amount_received">
-                                                        Balance received
+                                                        Balance
                                                     </Label>
                                                     <Input
                                                         id="balance_amount_received"

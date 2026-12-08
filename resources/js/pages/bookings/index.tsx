@@ -165,7 +165,7 @@ export default function Bookings({
                                         setSalespersonId(event.target.value)
                                     }
                                     required
-                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                    className="h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                 >
                                     <option value="" disabled>
                                         Select a salesperson
@@ -292,7 +292,7 @@ export default function Bookings({
                                                     name="customer_category"
                                                     required
                                                     defaultValue=""
-                                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                                    className="h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                                 >
                                                     <option value="" disabled>
                                                         Select a category
@@ -427,7 +427,7 @@ export default function Bookings({
                                                         event.target.value,
                                                     )
                                                 }
-                                                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                                className="h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                             >
                                                 <option value="" disabled>
                                                     Select a price category
@@ -561,7 +561,7 @@ export default function Bookings({
                                                 name="remarks"
                                                 rows={4}
                                                 maxLength={5000}
-                                                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                                className="w-full rounded-md border border-input bg-control px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                                 placeholder="Optional notes"
                                             />
                                             <InputError

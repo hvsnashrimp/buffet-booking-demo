@@ -151,7 +151,7 @@ export default function Bookings({
 
             <main className="grid gap-8 p-4 md:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] lg:items-start">
                 <div className="space-y-8">
-                    <section className="rounded-xl border p-6">
+                    <section className="rounded-xl border bg-card p-6 shadow-sm">
                         <Heading variant="small" title="Salesperson" />
                         <div className="mt-5 grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
@@ -165,7 +165,7 @@ export default function Bookings({
                                         setSalespersonId(event.target.value)
                                     }
                                     required
-                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                 >
                                     <option value="" disabled>
                                         Select a salesperson
@@ -234,7 +234,7 @@ export default function Bookings({
                         )}
                     </section>
 
-                    <section className="rounded-xl border p-6">
+                    <section className="rounded-xl border bg-card p-6 shadow-sm">
                         <Heading variant="small" title="Add a booking" />
                         <Form
                             {...BookingController.store.form()}
@@ -260,7 +260,7 @@ export default function Bookings({
                                         value={salespersonId}
                                     />
 
-                                    <fieldset className="grid gap-5 rounded-lg border p-4 md:col-span-2 md:grid-cols-2">
+                                    <fieldset className="grid gap-5 rounded-lg border bg-muted/30 p-4 md:col-span-2 md:grid-cols-2">
                                         <legend className="px-1 text-sm font-medium">
                                             Customer details
                                         </legend>
@@ -292,7 +292,7 @@ export default function Bookings({
                                                     name="customer_category"
                                                     required
                                                     defaultValue=""
-                                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                                                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                                 >
                                                     <option value="" disabled>
                                                         Select a category
@@ -333,7 +333,7 @@ export default function Bookings({
 
                                         </div>
 
-                                        <fieldset className="grid w-full min-w-0 gap-3 rounded-lg border p-4 md:col-span-2">
+                                        <fieldset className="grid w-full min-w-0 gap-3 rounded-lg border bg-muted/30 p-4 md:col-span-2">
                                             <legend className="-ml-4 text-sm font-medium">
                                                 Pax
                                             </legend>
@@ -427,7 +427,7 @@ export default function Bookings({
                                                         event.target.value,
                                                     )
                                                 }
-                                                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                                                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                             >
                                                 <option value="" disabled>
                                                     Select a price category
@@ -460,10 +460,10 @@ export default function Bookings({
                                             />
                                             <InputError
                                                 message={errors.buffet_date}
-                                            />
+                                            />ysxsxs
                                         </div>
 
-                                        <fieldset className="grid w-full min-w-0 gap-3 rounded-lg border p-4 md:col-span-2">
+                                        <fieldset className="grid w-full min-w-0 gap-3 rounded-lg border bg-muted/30 p-4 md:col-span-2">
                                             <legend className="text-sm font-medium">
                                                 Price (RM)
                                             </legend>
@@ -561,7 +561,7 @@ export default function Bookings({
                                                 name="remarks"
                                                 rows={4}
                                                 maxLength={5000}
-                                                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs"
+                                                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                                 placeholder="Optional notes"
                                             />
                                             <InputError
@@ -583,7 +583,7 @@ export default function Bookings({
                                         </div>
                                     </fieldset>
 
-                                    <fieldset className="grid gap-4 rounded-lg border p-4 md:col-span-2 md:grid-cols-2">
+                                    <fieldset className="grid gap-4 rounded-lg border bg-muted/30 p-4 md:col-span-2 md:grid-cols-2">
                                         <legend className="px-1 text-sm font-medium">
                                             Payment details
                                         </legend>
@@ -609,7 +609,7 @@ export default function Bookings({
                                                     htmlFor="payment_status_paid"
                                                     className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 ${
                                                         paymentStatus === 'paid'
-                                                            ? 'border-primary bg-primary/5'
+                                                            ? 'border-primary/70 bg-primary/10'
                                                             : ''
                                                     }`}
                                                 >
@@ -637,7 +637,7 @@ export default function Bookings({
                                                     className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 ${
                                                         paymentStatus ===
                                                         'unpaid'
-                                                            ? 'border-primary bg-primary/5'
+                                                            ? 'border-primary/70 bg-primary/10'
                                                             : ''
                                                     }`}
                                                 >

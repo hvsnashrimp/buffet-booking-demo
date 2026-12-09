@@ -472,7 +472,7 @@ export default function Bookings({
 
                                         <div className="grid gap-2">
                                             <Label htmlFor="table_number">
-                                                Table no.
+                                                Table No.
                                             </Label>
                                             <Input
                                                 id="table_number"
@@ -770,7 +770,7 @@ export default function Bookings({
                                         )}
                                         <div className="grid gap-2">
                                             <Label htmlFor="receipt_number">
-                                                Receipt no.
+                                                Receipt No.
                                             </Label>
                                             <Input
                                                 id="receipt_number"
@@ -783,7 +783,7 @@ export default function Bookings({
                                         </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="voucher_number">
-                                                Voucher no.
+                                                Voucher No.
                                             </Label>
                                             <Input
                                                 id="voucher_number"

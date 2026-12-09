@@ -317,7 +317,7 @@ export default function Bookings({
                                                 />
                                             </div>
 
-                                            <div className="grid w-full min-w-0 gap-2 md:col-span-2">
+                                            <div className="grid gap-2">
                                                 <Label htmlFor="phone">
                                                     Tel No.
                                                 </Label>
@@ -333,7 +333,20 @@ export default function Bookings({
                                                     message={errors.phone}
                                                 />
                                             </div>
-
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="buffet_date">
+                                                    Buffet date
+                                                </Label>
+                                                <Input
+                                                    id="buffet_date"
+                                                    name="buffet_date"
+                                                    type="date"
+                                                    required
+                                                />
+                                                <InputError
+                                                    message={errors.buffet_date}
+                                                />
+                                            </div>
                                         </div>
 
                                         <div className="grid w-full min-w-0 gap-3 md:col-span-2">
@@ -458,17 +471,16 @@ export default function Bookings({
                                         </div>
 
                                         <div className="grid gap-2">
-                                            <Label htmlFor="buffet_date">
-                                                Buffet date
+                                            <Label htmlFor="table_number">
+                                                Table no.
                                             </Label>
                                             <Input
-                                                id="buffet_date"
-                                                name="buffet_date"
-                                                type="date"
-                                                required
+                                                id="table_number"
+                                                name="table_number"
+                                                maxLength={100}
                                             />
                                             <InputError
-                                                message={errors.buffet_date}
+                                                message={errors.table_number}
                                             />
                                         </div>
 
@@ -603,32 +615,6 @@ export default function Bookings({
                                             <h3 className="text-base font-semibold">
                                                 Payment details
                                             </h3>
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="receipt_number">
-                                                Receipt no.
-                                            </Label>
-                                            <Input
-                                                id="receipt_number"
-                                                name="receipt_number"
-                                                maxLength={100}
-                                            />
-                                            <InputError
-                                                message={errors.receipt_number}
-                                            />
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="voucher_number">
-                                                Voucher no.
-                                            </Label>
-                                            <Input
-                                                id="voucher_number"
-                                                name="voucher_number"
-                                                maxLength={100}
-                                            />
-                                            <InputError
-                                                message={errors.voucher_number}
-                                            />
                                         </div>
                                         <fieldset className="grid gap-3 md:col-span-2">
                                             <legend className="text-sm font-medium">
@@ -782,6 +768,32 @@ export default function Bookings({
                                                 </div>
                                             </>
                                         )}
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="receipt_number">
+                                                Receipt no.
+                                            </Label>
+                                            <Input
+                                                id="receipt_number"
+                                                name="receipt_number"
+                                                maxLength={100}
+                                            />
+                                            <InputError
+                                                message={errors.receipt_number}
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="voucher_number">
+                                                Voucher no.
+                                            </Label>
+                                            <Input
+                                                id="voucher_number"
+                                                name="voucher_number"
+                                                maxLength={100}
+                                            />
+                                            <InputError
+                                                message={errors.voucher_number}
+                                            />
+                                        </div>
                                     </section>
 
                                     <div className="flex items-end">

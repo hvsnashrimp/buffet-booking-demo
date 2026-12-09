@@ -30,6 +30,7 @@ test('users can view booking details and update payment information', function (
             'infant_price' => '0.00',
             'buffet_date' => '2026-12-20',
             'voucher_number' => 'VCH-1001',
+            'table_number' => 'A12',
         ])
         ->assertRedirect(route('bookings.index'));
 
@@ -43,7 +44,8 @@ test('users can view booking details and update payment information', function (
             ->where('booking.salesperson.name', 'Alya')
             ->where('booking.total_amount', '250')
             ->where('booking.receipt_number', null)
-            ->where('booking.voucher_number', 'VCH-1001'),
+            ->where('booking.voucher_number', 'VCH-1001')
+            ->where('booking.table_number', 'A12'),
         );
 
     $this->patch(route('bookings.payment-details.update', $booking), [

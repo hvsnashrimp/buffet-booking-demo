@@ -101,6 +101,7 @@ class BookingController extends Controller
                     ? null
                     : (string) $booking->getAttribute('total_amount'),
                 'buffet_date' => $booking->buffet_date?->toDateString(),
+                'table_number' => $booking->table_number,
                 'payment_status' => $booking->payment_status,
                 'deposit_amount_received' => $booking->deposit_amount_received,
                 'balance_amount_received' => $booking->balance_amount_received,
@@ -174,6 +175,7 @@ class BookingController extends Controller
             'children_price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'infant_price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'buffet_date' => ['required', 'date'],
+            'table_number' => ['nullable', 'string', 'max:100'],
             'payment_status' => ['required', Rule::in(['paid', 'unpaid'])],
             'deposit_amount_received' => ['required', 'numeric', 'min:0', 'max:99999999999999.99'],
             'balance_amount_received' => [

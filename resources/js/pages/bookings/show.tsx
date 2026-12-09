@@ -29,6 +29,7 @@ type Booking = {
     infant_price: string | null;
     total_amount: string | null;
     buffet_date: string | null;
+    table_number: string | null;
     payment_status: 'paid' | 'unpaid';
     deposit_amount_received: string;
     balance_amount_received: string;
@@ -162,6 +163,12 @@ export default function BookingDetails({ booking }: PageProps) {
                             </dd>
                         </div>
                         <div>
+                            <dt className="text-muted-foreground">Table no.</dt>
+                            <dd className="mt-1 font-medium">
+                                {booking.table_number ?? 'Not set'}
+                            </dd>
+                        </div>
+                        <div>
                             <dt className="text-muted-foreground">
                                 Price category
                             </dt>
@@ -218,39 +225,6 @@ export default function BookingDetails({ booking }: PageProps) {
                                     </p>
                                 </div>
                                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="receipt_number">
-                                            Receipt no.
-                                        </Label>
-                                        <Input
-                                            id="receipt_number"
-                                            name="receipt_number"
-                                            defaultValue={
-                                                booking.receipt_number ?? ''
-                                            }
-                                            maxLength={100}
-                                        />
-                                        <InputError
-                                            message={errors.receipt_number}
-                                        />
-                                    </div>
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="voucher_number">
-                                            Voucher no.
-                                        </Label>
-                                        <Input
-                                            id="voucher_number"
-                                            name="voucher_number"
-                                            defaultValue={
-                                                booking.voucher_number ?? ''
-                                            }
-                                            maxLength={100}
-                                        />
-                                        <InputError
-                                            message={errors.voucher_number}
-                                        />
-                                    </div>
-
                                     <fieldset className="grid gap-3 lg:col-span-3">
                                         <legend className="text-sm font-medium">
                                             Payment status
@@ -306,7 +280,6 @@ export default function BookingDetails({ booking }: PageProps) {
                                             message={errors.payment_status}
                                         />
                                     </fieldset>
-
                                     {paymentStatus === 'paid' && (
                                         <div className="grid gap-2 lg:col-span-3">
                                             <Label htmlFor="deposit_amount_received">
@@ -398,6 +371,38 @@ export default function BookingDetails({ booking }: PageProps) {
                                             </div>
                                         </>
                                     )}
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="receipt_number">
+                                            Receipt no.
+                                        </Label>
+                                        <Input
+                                            id="receipt_number"
+                                            name="receipt_number"
+                                            defaultValue={
+                                                booking.receipt_number ?? ''
+                                            }
+                                            maxLength={100}
+                                        />
+                                        <InputError
+                                            message={errors.receipt_number}
+                                        />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="voucher_number">
+                                            Voucher no.
+                                        </Label>
+                                        <Input
+                                            id="voucher_number"
+                                            name="voucher_number"
+                                            defaultValue={
+                                                booking.voucher_number ?? ''
+                                            }
+                                            maxLength={100}
+                                        />
+                                        <InputError
+                                            message={errors.voucher_number}
+                                        />
+                                    </div>
                                 </div>
 
                                 <Button disabled={processing}>

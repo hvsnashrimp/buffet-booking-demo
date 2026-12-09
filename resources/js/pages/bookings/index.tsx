@@ -620,7 +620,7 @@ export default function Bookings({
                                             <legend className="text-sm font-medium">
                                                 Payment status
                                             </legend>
-                                            <div className="flex flex-wrap gap-x-12 gap-y-3">
+                                            <div className="flex flex-wrap gap-x-12 gap-y-3 text-sm">
                                                 <label
                                                     htmlFor="payment_status_paid"
                                                     className="inline-flex cursor-pointer items-center gap-2"

@@ -105,6 +105,7 @@ class BookingController extends Controller
                 'deposit_amount_received' => $booking->deposit_amount_received,
                 'balance_amount_received' => $booking->balance_amount_received,
                 'receipt_number' => $booking->receipt_number,
+                'voucher_number' => $booking->voucher_number,
                 'remarks' => $booking->remarks,
                 'salesperson' => [
                     'id' => $booking->salesperson->id,
@@ -126,6 +127,7 @@ class BookingController extends Controller
                 'max:99999999999999.99',
             ],
             'receipt_number' => ['nullable', 'string', 'max:100'],
+            'voucher_number' => ['nullable', 'string', 'max:100'],
         ]);
 
         $totalAmountInCents = $this->calculateTotalAmountInCents(
@@ -181,6 +183,7 @@ class BookingController extends Controller
                 'max:99999999999999.99',
             ],
             'receipt_number' => ['nullable', 'string', 'max:100'],
+            'voucher_number' => ['nullable', 'string', 'max:100'],
             'remarks' => ['nullable', 'string', 'max:5000'],
         ]);
 

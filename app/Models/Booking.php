@@ -25,11 +25,12 @@ use Illuminate\Support\Carbon;
  * @property numeric-string $balance_amount_received
  * @property string $payment_status
  * @property string|null $receipt_number
+ * @property string|null $voucher_number
  * @property string|null $remarks
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['salesperson_id', 'customer_name', 'customer_category', 'price_category', 'phone', 'adult_count', 'children_count', 'infant_count', 'adult_price', 'children_price', 'infant_price', 'buffet_date', 'payment_status', 'deposit_amount_received', 'balance_amount_received', 'receipt_number', 'remarks'])]
+#[Fillable(['salesperson_id', 'customer_name', 'customer_category', 'price_category', 'phone', 'adult_count', 'children_count', 'infant_count', 'adult_price', 'children_price', 'infant_price', 'buffet_date', 'payment_status', 'deposit_amount_received', 'balance_amount_received', 'receipt_number', 'voucher_number', 'remarks'])]
 class Booking extends Model
 {
     /**

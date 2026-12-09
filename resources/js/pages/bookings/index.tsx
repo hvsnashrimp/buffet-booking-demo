@@ -243,6 +243,7 @@ export default function Bookings({
                                 'customer_name',
                                 'phone',
                                 'receipt_number',
+                                'voucher_number',
                                 'remarks',
                             ]}
                             onSuccess={() => {
@@ -336,9 +337,15 @@ export default function Bookings({
                                         </div>
 
                                         <div className="grid w-full min-w-0 gap-3 md:col-span-2">
-                                            <h4 className="text-sm font-medium">
-                                                Pax
-                                            </h4>
+                                            <div className="flex items-center gap-3">
+                                                <h4 className="text-sm font-medium">
+                                                    Pax
+                                                </h4>
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="h-px flex-1 bg-border"
+                                                />
+                                            </div>
                                             <div className="grid gap-4 sm:grid-cols-3">
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="adult_count">
@@ -466,9 +473,15 @@ export default function Bookings({
                                         </div>
 
                                         <div className="grid w-full min-w-0 gap-3 md:col-span-2">
-                                            <h4 className="text-sm font-medium">
-                                                Price (RM)
-                                            </h4>
+                                            <div className="flex items-center gap-3">
+                                                <h4 className="text-sm font-medium">
+                                                    Price (RM)
+                                                </h4>
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="h-px flex-1 bg-border"
+                                                />
+                                            </div>
                                             <div className="grid gap-4 sm:grid-cols-3">
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="adult_price">
@@ -602,6 +615,19 @@ export default function Bookings({
                                             />
                                             <InputError
                                                 message={errors.receipt_number}
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="voucher_number">
+                                                Voucher no.
+                                            </Label>
+                                            <Input
+                                                id="voucher_number"
+                                                name="voucher_number"
+                                                maxLength={100}
+                                            />
+                                            <InputError
+                                                message={errors.voucher_number}
                                             />
                                         </div>
                                         <fieldset className="grid gap-3 md:col-span-2">

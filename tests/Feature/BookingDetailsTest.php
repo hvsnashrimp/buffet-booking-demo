@@ -29,6 +29,7 @@ test('users can view booking details and update payment information', function (
             'children_price' => '50.00',
             'infant_price' => '0.00',
             'buffet_date' => '2026-12-20',
+            'voucher_number' => 'VCH-1001',
         ])
         ->assertRedirect(route('bookings.index'));
 
@@ -41,7 +42,8 @@ test('users can view booking details and update payment information', function (
             ->where('booking.customer_name', 'Example Guest')
             ->where('booking.salesperson.name', 'Alya')
             ->where('booking.total_amount', '250')
-            ->where('booking.receipt_number', null),
+            ->where('booking.receipt_number', null)
+            ->where('booking.voucher_number', 'VCH-1001'),
         );
 
     $this->patch(route('bookings.payment-details.update', $booking), [
@@ -49,6 +51,7 @@ test('users can view booking details and update payment information', function (
         'deposit_amount_received' => '100.00',
         'balance_amount_received' => '0.00',
         'receipt_number' => 'RCT-1001',
+        'voucher_number' => 'VCH-1002',
     ])->assertRedirect(route('bookings.show', $booking));
 
     $this->assertDatabaseHas('bookings', [
@@ -57,10 +60,11 @@ test('users can view booking details and update payment information', function (
         'deposit_amount_received' => '100.00',
         'balance_amount_received' => '0.00',
         'receipt_number' => 'RCT-1001',
+        'voucher_number' => 'VCH-1002',
     ]);
 });
 
-test('payment details reject invalid overall payment status and receipt number', function () {
+test('payment details reject invalid status and overlong receipt or voucher numbers', function () {
     $user = User::factory()->create();
     $salesperson = Salesperson::create([
         'name' => 'Alya',
@@ -93,10 +97,12 @@ test('payment details reject invalid overall payment status and receipt number',
             'payment_status' => 'partial',
             'deposit_amount_received' => '0.00',
             'receipt_number' => str_repeat('R', 101),
+            'voucher_number' => str_repeat('V', 101),
         ])
         ->assertSessionHasErrors([
             'payment_status',
             'receipt_number',
+            'voucher_number',
         ]);
 
     $this->assertDatabaseHas('bookings', [

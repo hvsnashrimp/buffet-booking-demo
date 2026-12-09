@@ -260,10 +260,12 @@ export default function Bookings({
                                         value={salespersonId}
                                     />
 
-                                    <fieldset className="grid gap-5 rounded-lg border bg-muted/30 p-4 md:col-span-2 md:grid-cols-2">
-                                        <legend className="px-1 text-sm font-medium">
-                                            Customer details
-                                        </legend>
+                                    <section className="grid gap-5 md:col-span-2 md:grid-cols-2">
+                                        <div className="border-b pb-3 md:col-span-2">
+                                            <h3 className="text-base font-semibold">
+                                                Customer details
+                                            </h3>
+                                        </div>
                                         <div className="grid w-full min-w-0 gap-5 md:col-span-2 md:grid-cols-2">
                                             <div className="grid gap-2">
                                                 <Label htmlFor="customer_name">
@@ -333,10 +335,10 @@ export default function Bookings({
 
                                         </div>
 
-                                        <fieldset className="grid w-full min-w-0 gap-3 rounded-lg border bg-muted/30 p-4 md:col-span-2">
-                                            <legend className="-ml-4 text-sm font-medium">
+                                        <div className="grid w-full min-w-0 gap-3 md:col-span-2">
+                                            <h4 className="text-sm font-medium">
                                                 Pax
-                                            </legend>
+                                            </h4>
                                             <div className="grid gap-4 sm:grid-cols-3">
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="adult_count">
@@ -411,7 +413,7 @@ export default function Bookings({
                                             <InputError
                                                 message={errors.infant_count}
                                             />
-                                        </fieldset>
+                                        </div>
 
                                         <div className="grid gap-2">
                                             <Label htmlFor="price_category">
@@ -460,13 +462,13 @@ export default function Bookings({
                                             />
                                             <InputError
                                                 message={errors.buffet_date}
-                                            />ysxsxs
+                                            />
                                         </div>
 
-                                        <fieldset className="grid w-full min-w-0 gap-3 rounded-lg border bg-muted/30 p-4 md:col-span-2">
-                                            <legend className="text-sm font-medium">
+                                        <div className="grid w-full min-w-0 gap-3 md:col-span-2">
+                                            <h4 className="text-sm font-medium">
                                                 Price (RM)
-                                            </legend>
+                                            </h4>
                                             <div className="grid gap-4 sm:grid-cols-3">
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="adult_price">
@@ -550,7 +552,7 @@ export default function Bookings({
                                                     />
                                                 </div>
                                             </div>
-                                        </fieldset>
+                                        </div>
 
                                         <div className="grid gap-2 md:col-span-2">
                                             <Label htmlFor="remarks">
@@ -581,12 +583,14 @@ export default function Bookings({
                                                       )}
                                             </p>
                                         </div>
-                                    </fieldset>
+                                    </section>
 
-                                    <fieldset className="grid gap-4 rounded-lg border bg-muted/30 p-4 md:col-span-2 md:grid-cols-2">
-                                        <legend className="px-1 text-sm font-medium">
-                                            Payment details
-                                        </legend>
+                                    <section className="grid gap-4 md:col-span-2 md:grid-cols-2">
+                                        <div className="border-b pb-3 md:col-span-2">
+                                            <h3 className="text-base font-semibold">
+                                                Payment details
+                                            </h3>
+                                        </div>
                                         <div className="grid gap-2">
                                             <Label htmlFor="receipt_number">
                                                 Receipt no.
@@ -604,14 +608,10 @@ export default function Bookings({
                                             <legend className="text-sm font-medium">
                                                 Payment status
                                             </legend>
-                                            <div className="grid gap-3 sm:grid-cols-2">
+                                            <div className="flex flex-wrap gap-x-12 gap-y-3">
                                                 <label
                                                     htmlFor="payment_status_paid"
-                                                    className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 ${
-                                                        paymentStatus === 'paid'
-                                                            ? 'border-primary/70 bg-primary/10'
-                                                            : ''
-                                                    }`}
+                                                    className="inline-flex cursor-pointer items-center gap-2"
                                                 >
                                                     <input
                                                         id="payment_status_paid"
@@ -634,12 +634,7 @@ export default function Bookings({
                                                 </label>
                                                 <label
                                                     htmlFor="payment_status_unpaid"
-                                                    className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 ${
-                                                        paymentStatus ===
-                                                        'unpaid'
-                                                            ? 'border-primary/70 bg-primary/10'
-                                                            : ''
-                                                    }`}
+                                                    className="inline-flex cursor-pointer items-center gap-2"
                                                 >
                                                     <input
                                                         id="payment_status_unpaid"
@@ -761,7 +756,7 @@ export default function Bookings({
                                                 </div>
                                             </>
                                         )}
-                                    </fieldset>
+                                    </section>
 
                                     <div className="flex items-end">
                                         <Button disabled={processing}>

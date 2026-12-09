@@ -238,14 +238,10 @@ export default function BookingDetails({ booking }: PageProps) {
                                         <legend className="text-sm font-medium">
                                             Payment status
                                         </legend>
-                                        <div className="grid gap-3 sm:grid-cols-2">
+                                        <div className="flex flex-wrap gap-x-12 gap-y-3">
                                             <label
                                                 htmlFor="payment_status_paid"
-                                                className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 ${
-                                                    paymentStatus === 'paid'
-                                                        ? 'border-primary bg-primary/5'
-                                                        : ''
-                                                }`}
+                                                className="inline-flex cursor-pointer items-center gap-2"
                                             >
                                                 <input
                                                     id="payment_status_paid"
@@ -267,11 +263,7 @@ export default function BookingDetails({ booking }: PageProps) {
                                             </label>
                                             <label
                                                 htmlFor="payment_status_unpaid"
-                                                className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 ${
-                                                    paymentStatus === 'unpaid'
-                                                        ? 'border-primary bg-primary/5'
-                                                        : ''
-                                                }`}
+                                                className="inline-flex cursor-pointer items-center gap-2"
                                             >
                                                 <input
                                                     id="payment_status_unpaid"

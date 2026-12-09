@@ -105,6 +105,8 @@ export default function Bookings({
     const [depositAmountReceived, setDepositAmountReceived] = useState('0.00');
     const [balanceAmountReceived, setBalanceAmountReceived] = useState('0.00');
     const [salespersonId, setSalespersonId] = useState('');
+    const [guestNameSearch, setGuestNameSearch] = useState('');
+    const [buffetDateFilter, setBuffetDateFilter] = useState('');
 
     const calculatedTotalAmount =
         adultPrice !== '' && childrenPrice !== '' && infantPrice !== ''
@@ -112,6 +114,16 @@ export default function Bookings({
               Number(childrenCount) * Number(childrenPrice) +
               Number(infantCount) * Number(infantPrice)
             : null;
+    const normalizedGuestNameSearch = guestNameSearch.trim().toLowerCase();
+    const filteredBookings = bookings.filter((booking) => {
+        const matchesGuestName = booking.customer_name
+            .toLowerCase()
+            .includes(normalizedGuestNameSearch);
+        const matchesBuffetDate =
+            buffetDateFilter === '' || booking.buffet_date === buffetDateFilter;
+
+        return matchesGuestName && matchesBuffetDate;
+    });
 
     const updatePaymentStatus = (status: 'paid' | 'unpaid') => {
         setPaymentStatus(status);
@@ -841,16 +853,70 @@ export default function Bookings({
                         <Heading
                             variant="small"
                             title="Bookings"
-                            description={`${bookings.length} recorded`}
+                            description={`${filteredBookings.length} of ${bookings.length} bookings shown`}
                         />
+
+                        <div className="grid gap-4 rounded-xl border p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="guest_name_search">
+                                        Search guest name
+                                    </Label>
+                                    <Input
+                                        id="guest_name_search"
+                                        type="search"
+                                        value={guestNameSearch}
+                                        onChange={(event) =>
+                                            setGuestNameSearch(
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="Enter guest name"
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="buffet_date_filter">
+                                        Filter by buffet date
+                                    </Label>
+                                    <Input
+                                        id="buffet_date_filter"
+                                        type="date"
+                                        value={buffetDateFilter}
+                                        onChange={(event) =>
+                                            setBuffetDateFilter(
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                </div>
+                            </div>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => {
+                                    setGuestNameSearch('');
+                                    setBuffetDateFilter('');
+                                }}
+                                disabled={
+                                    guestNameSearch === '' &&
+                                    buffetDateFilter === ''
+                                }
+                            >
+                                Clear filters
+                            </Button>
+                        </div>
 
                         {bookings.length === 0 ? (
                             <p className="rounded-xl border p-6 text-sm text-muted-foreground">
                                 No bookings have been added yet.
                             </p>
+                        ) : filteredBookings.length === 0 ? (
+                            <p className="rounded-xl border p-6 text-sm text-muted-foreground">
+                                No bookings match your search and date filter.
+                            </p>
                         ) : (
                             <div className="grid gap-4">
-                                {bookings.map((booking, index) => (
+                                {filteredBookings.map((booking, index) => (
                                     <Link
                                         key={booking.id}
                                         href={bookingsShow(booking.id)}

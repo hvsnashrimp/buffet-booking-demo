@@ -35,9 +35,12 @@ type Booking = {
     infant_price: string | null;
     total_amount: string | null;
     buffet_date: string | null;
+    table_number: string | null;
     payment_status: 'paid' | 'unpaid';
     deposit_amount_received: string;
     balance_amount_received: string;
+    receipt_number: string | null;
+    voucher_number: string | null;
     remarks: string | null;
     salesperson: Salesperson;
 };
@@ -79,6 +82,9 @@ const formatRinggit = (amount: string | number) =>
         currency: 'MYR',
     }).format(Number(amount));
 
+const editSelectClassName =
+    'h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35';
+
 export default function Bookings({
     bookings,
     salespeople,
@@ -100,9 +106,11 @@ export default function Bookings({
     const [salespersonId, setSalespersonId] = useState('');
     const [guestNameSearch, setGuestNameSearch] = useState('');
     const [buffetDateFilter, setBuffetDateFilter] = useState('');
-    const [selectedBooking, setSelectedBooking] = useState<Booking | null>(
+    const [selectedBookingId, setSelectedBookingId] = useState<number | null>(
         null,
     );
+    const [isEditingSelectedBooking, setIsEditingSelectedBooking] =
+        useState(false);
 
     const calculatedTotalAmount =
         adultPrice !== '' && childrenPrice !== '' && infantPrice !== ''
@@ -110,6 +118,8 @@ export default function Bookings({
               Number(childrenCount) * Number(childrenPrice) +
               Number(infantCount) * Number(infantPrice)
             : null;
+    const selectedBooking =
+        bookings.find((booking) => booking.id === selectedBookingId) ?? null;
     const normalizedGuestNameSearch = guestNameSearch.trim().toLowerCase();
     const filteredBookings = bookings.filter((booking) => {
         const matchesGuestName = booking.customer_name

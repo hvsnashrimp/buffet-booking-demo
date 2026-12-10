@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\BuffetPriceRate;
 use App\Models\Salesperson;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,7 @@ class BookingController extends Controller
                 ->get()
                 ->map(fn (Booking $booking): array => [
                     'id' => $booking->id,
+                    'table_number' => $booking->table_number,
                     'customer_name' => $booking->customer_name,
                     'customer_category' => $booking->customer_category,
                     'price_category' => $booking->price_category,
@@ -44,6 +46,8 @@ class BookingController extends Controller
                     'payment_status' => $booking->payment_status,
                     'deposit_amount_received' => $booking->deposit_amount_received,
                     'balance_amount_received' => $booking->balance_amount_received,
+                    'receipt_number' => $booking->receipt_number,
+                    'voucher_number' => $booking->voucher_number,
                     'remarks' => $booking->remarks,
                     'salesperson' => [
                         'id' => $booking->salesperson->id,
@@ -76,13 +80,65 @@ class BookingController extends Controller
         ]);
     }
 
+    public function update(Request $request, Booking $booking): RedirectResponse
+    {
+        $validated = $this->validateBooking($request, $booking);
+        $booking->update($validated);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Booking updated.']);
+
+        return to_route('bookings.index');
+    }
+
     public function store(Request $request): RedirectResponse
     {
+        $validated = $this->validateBooking($request);
+
+        Booking::create($validated);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Booking added.']);
+
+        return to_route('bookings.index');
+    }
+
+    /**
+     * @return array{
+     *     salesperson_id: int|string,
+     *     customer_name: string,
+     *     customer_category: string,
+     *     price_category: string,
+     *     phone: string,
+     *     adult_count: int|string,
+     *     children_count: int|string,
+     *     infant_count: int|string,
+     *     adult_price: int|float|string,
+     *     children_price: int|float|string,
+     *     infant_price: int|float|string,
+     *     buffet_date: string,
+     *     table_number?: string|null,
+     *     payment_status: string,
+     *     deposit_amount_received: int|float|string,
+     *     balance_amount_received: int|float|string,
+     *     receipt_number?: string|null,
+     *     voucher_number?: string|null,
+     *     remarks?: string|null
+     * }
+     */
+    private function validateBooking(Request $request, ?Booking $booking = null): array
+    {
+        $salespersonRule = Rule::exists('salespeople', 'id');
+
+        if ($booking === null) {
+            $salespersonRule->where('is_active', true);
+        } else {
+            $salespersonRule->where(function (Builder $query) use ($booking): void {
+                $query->where('is_active', true)
+                    ->orWhere('id', $booking->salesperson_id);
+            });
+        }
+
         $validated = $request->validate([
-            'salesperson_id' => [
-                'required',
-                Rule::exists('salespeople', 'id')->where('is_active', true),
-            ],
+            'salesperson_id' => ['required', $salespersonRule],
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_category' => ['required', Rule::in(['government', 'corporate', 'personal'])],
             'price_category' => ['required', Rule::in(['early_bird', 'normal', 'walk_in', 'entertainment', 'seminar', 'others'])],
@@ -133,11 +189,7 @@ class BookingController extends Controller
 
         $validated['balance_amount_received'] ??= '0.00';
 
-        Booking::create($validated);
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Booking added.']);
-
-        return to_route('bookings.index');
+        return $validated;
     }
 
     private function calculateTotalAmountInCents(

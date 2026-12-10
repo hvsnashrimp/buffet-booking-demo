@@ -838,6 +838,557 @@ export default function Bookings({
                                     total and pax.
                                 </p>
                             </div>
+                        ) : isEditingSelectedBooking ? (
+                            <Form
+                                {...BookingController.update.form(
+                                    selectedBooking.id,
+                                )}
+                                options={{ preserveScroll: true }}
+                                onSuccess={() =>
+                                    setIsEditingSelectedBooking(false)
+                                }
+                                className="space-y-5"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div>
+                                                <p className="text-sm text-muted-foreground">
+                                                    Edit booking
+                                                </p>
+                                                <h2 className="mt-1 text-lg font-semibold">
+                                                    {
+                                                        selectedBooking.customer_name
+                                                    }
+                                                </h2>
+                                            </div>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() =>
+                                                    setIsEditingSelectedBooking(
+                                                        false,
+                                                    )
+                                                }
+                                            >
+                                                Cancel
+                                            </Button>
+                                        </div>
+
+                                        <section className="space-y-4">
+                                            <h3 className="text-sm font-semibold">
+                                                Customer and booking details
+                                            </h3>
+                                            <div className="grid gap-4 sm:grid-cols-2">
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_customer_name">
+                                                        Company / Guest Name
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_customer_name"
+                                                        name="customer_name"
+                                                        defaultValue={
+                                                            selectedBooking.customer_name
+                                                        }
+                                                        maxLength={255}
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.customer_name
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_customer_category">
+                                                        Customer category
+                                                    </Label>
+                                                    <select
+                                                        id="edit_customer_category"
+                                                        name="customer_category"
+                                                        defaultValue={
+                                                            selectedBooking.customer_category
+                                                        }
+                                                        className={
+                                                            editSelectClassName
+                                                        }
+                                                        required
+                                                    >
+                                                        {Object.entries(
+                                                            categoryLabels,
+                                                        ).map(
+                                                            ([value, label]) => (
+                                                                <option
+                                                                    key={value}
+                                                                    value={
+                                                                        value
+                                                                    }
+                                                                >
+                                                                    {label}
+                                                                </option>
+                                                            ),
+                                                        )}
+                                                    </select>
+                                                    <InputError
+                                                        message={
+                                                            errors.customer_category
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_phone">
+                                                        Tel No.
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_phone"
+                                                        name="phone"
+                                                        type="tel"
+                                                        defaultValue={
+                                                            selectedBooking.phone
+                                                        }
+                                                        maxLength={50}
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={errors.phone}
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_buffet_date">
+                                                        Buffet date
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_buffet_date"
+                                                        name="buffet_date"
+                                                        type="date"
+                                                        defaultValue={
+                                                            selectedBooking.buffet_date ??
+                                                            ''
+                                                        }
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.buffet_date
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_salesperson_id">
+                                                        Salesperson
+                                                    </Label>
+                                                    <select
+                                                        id="edit_salesperson_id"
+                                                        name="salesperson_id"
+                                                        defaultValue={
+                                                            selectedBooking
+                                                                .salesperson.id
+                                                        }
+                                                        className={
+                                                            editSelectClassName
+                                                        }
+                                                        required
+                                                    >
+                                                        {!salespeople.some(
+                                                            (salesperson) =>
+                                                                salesperson.id ===
+                                                                selectedBooking
+                                                                    .salesperson
+                                                                    .id,
+                                                        ) && (
+                                                            <option
+                                                                value={
+                                                                    selectedBooking
+                                                                        .salesperson
+                                                                        .id
+                                                                }
+                                                            >
+                                                                {
+                                                                    selectedBooking
+                                                                        .salesperson
+                                                                        .name
+                                                                }{' '}
+                                                                (Inactive)
+                                                            </option>
+                                                        )}
+                                                        {salespeople.map(
+                                                            (salesperson) => (
+                                                                <option
+                                                                    key={
+                                                                        salesperson.id
+                                                                    }
+                                                                    value={
+                                                                        salesperson.id
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        salesperson.name
+                                                                    }
+                                                                </option>
+                                                            ),
+                                                        )}
+                                                    </select>
+                                                    <InputError
+                                                        message={
+                                                            errors.salesperson_id
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_price_category">
+                                                        Price category
+                                                    </Label>
+                                                    <select
+                                                        id="edit_price_category"
+                                                        name="price_category"
+                                                        defaultValue={
+                                                            selectedBooking.price_category ??
+                                                            ''
+                                                        }
+                                                        className={
+                                                            editSelectClassName
+                                                        }
+                                                        required
+                                                    >
+                                                        <option
+                                                            value=""
+                                                            disabled
+                                                        >
+                                                            Select a price
+                                                            category
+                                                        </option>
+                                                        {Object.entries(
+                                                            priceCategoryLabels,
+                                                        ).map(
+                                                            ([value, label]) => (
+                                                                <option
+                                                                    key={value}
+                                                                    value={
+                                                                        value
+                                                                    }
+                                                                >
+                                                                    {label}
+                                                                </option>
+                                                            ),
+                                                        )}
+                                                    </select>
+                                                    <InputError
+                                                        message={
+                                                            errors.price_category
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_table_number">
+                                                        Table No.
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_table_number"
+                                                        name="table_number"
+                                                        defaultValue={
+                                                            selectedBooking.table_number ??
+                                                            ''
+                                                        }
+                                                        maxLength={100}
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.table_number
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="grid gap-4 sm:grid-cols-3">
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_adult_count">
+                                                        Adults
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_adult_count"
+                                                        name="adult_count"
+                                                        type="number"
+                                                        min={0}
+                                                        max={65535}
+                                                        step={1}
+                                                        defaultValue={
+                                                            selectedBooking.adult_count
+                                                        }
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.adult_count
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_children_count">
+                                                        Children
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_children_count"
+                                                        name="children_count"
+                                                        type="number"
+                                                        min={0}
+                                                        max={65535}
+                                                        step={1}
+                                                        defaultValue={
+                                                            selectedBooking.children_count
+                                                        }
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.children_count
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_infant_count">
+                                                        Infants
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_infant_count"
+                                                        name="infant_count"
+                                                        type="number"
+                                                        min={0}
+                                                        max={65535}
+                                                        step={1}
+                                                        defaultValue={
+                                                            selectedBooking.infant_count
+                                                        }
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.infant_count
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="grid gap-4 sm:grid-cols-3">
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_adult_price">
+                                                        Adult price
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_adult_price"
+                                                        name="adult_price"
+                                                        type="number"
+                                                        min={0}
+                                                        max={99999999.99}
+                                                        step="0.01"
+                                                        defaultValue={
+                                                            selectedBooking.adult_price ??
+                                                            ''
+                                                        }
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.adult_price
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_children_price">
+                                                        Children price
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_children_price"
+                                                        name="children_price"
+                                                        type="number"
+                                                        min={0}
+                                                        max={99999999.99}
+                                                        step="0.01"
+                                                        defaultValue={
+                                                            selectedBooking.children_price ??
+                                                            ''
+                                                        }
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.children_price
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_infant_price">
+                                                        Infant price
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_infant_price"
+                                                        name="infant_price"
+                                                        type="number"
+                                                        min={0}
+                                                        max={99999999.99}
+                                                        step="0.01"
+                                                        defaultValue={
+                                                            selectedBooking.infant_price ??
+                                                            ''
+                                                        }
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.infant_price
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="edit_remarks">
+                                                    Remarks
+                                                </Label>
+                                                <textarea
+                                                    id="edit_remarks"
+                                                    name="remarks"
+                                                    rows={3}
+                                                    maxLength={5000}
+                                                    defaultValue={
+                                                        selectedBooking.remarks ??
+                                                        ''
+                                                    }
+                                                    className="w-full rounded-md border border-input bg-control px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                                />
+                                                <InputError
+                                                    message={errors.remarks}
+                                                />
+                                            </div>
+                                        </section>
+
+                                        <section className="space-y-4 border-t pt-5">
+                                            <h3 className="text-sm font-semibold">
+                                                Payment details
+                                            </h3>
+                                            <div className="grid gap-4 sm:grid-cols-2">
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_payment_status">
+                                                        Payment status
+                                                    </Label>
+                                                    <select
+                                                        id="edit_payment_status"
+                                                        name="payment_status"
+                                                        defaultValue={
+                                                            selectedBooking.payment_status
+                                                        }
+                                                        className={
+                                                            editSelectClassName
+                                                        }
+                                                        required
+                                                    >
+                                                        <option value="paid">
+                                                            Paid
+                                                        </option>
+                                                        <option value="unpaid">
+                                                            Unpaid
+                                                        </option>
+                                                    </select>
+                                                    <InputError
+                                                        message={
+                                                            errors.payment_status
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_deposit_amount_received">
+                                                        Deposit received
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_deposit_amount_received"
+                                                        name="deposit_amount_received"
+                                                        type="number"
+                                                        min={0}
+                                                        max="99999999999999.99"
+                                                        step="0.01"
+                                                        defaultValue={
+                                                            selectedBooking.deposit_amount_received
+                                                        }
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.deposit_amount_received
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_balance_amount_received">
+                                                        Balance received
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_balance_amount_received"
+                                                        name="balance_amount_received"
+                                                        type="number"
+                                                        min={0}
+                                                        max="99999999999999.99"
+                                                        step="0.01"
+                                                        defaultValue={
+                                                            selectedBooking.balance_amount_received
+                                                        }
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.balance_amount_received
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_receipt_number">
+                                                        Receipt No.
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_receipt_number"
+                                                        name="receipt_number"
+                                                        defaultValue={
+                                                            selectedBooking.receipt_number ??
+                                                            ''
+                                                        }
+                                                        maxLength={100}
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.receipt_number
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_voucher_number">
+                                                        Voucher No.
+                                                    </Label>
+                                                    <Input
+                                                        id="edit_voucher_number"
+                                                        name="voucher_number"
+                                                        defaultValue={
+                                                            selectedBooking.voucher_number ??
+                                                            ''
+                                                        }
+                                                        maxLength={100}
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.voucher_number
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                        </section>
+
+                                        <div className="flex justify-end">
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                Save changes
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
+                            </Form>
                         ) : (
                             <>
                                 <div className="flex items-start justify-between gap-4">
@@ -849,15 +1400,31 @@ export default function Bookings({
                                             {selectedBooking.customer_name}
                                         </h2>
                                     </div>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() =>
-                                            setSelectedBooking(null)
-                                        }
-                                    >
-                                        Clear selection
-                                    </Button>
+                                    <div className="flex gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() =>
+                                                setIsEditingSelectedBooking(
+                                                    true,
+                                                )
+                                            }
+                                        >
+                                            Edit
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() => {
+                                                setSelectedBookingId(null);
+                                                setIsEditingSelectedBooking(
+                                                    false,
+                                                );
+                                            }}
+                                        >
+                                            Clear selection
+                                        </Button>
+                                    </div>
                                 </div>
                                 <div className="mt-5 grid gap-5 sm:grid-cols-2">
                                     <div>
@@ -975,12 +1542,17 @@ export default function Bookings({
                                         <button
                                             type="button"
                                             aria-pressed={
-                                                selectedBooking?.id ===
+                                                selectedBookingId ===
                                                 booking.id
                                             }
-                                            onClick={() =>
-                                                setSelectedBooking(booking)
-                                            }
+                                            onClick={() => {
+                                                setSelectedBookingId(
+                                                    booking.id,
+                                                );
+                                                setIsEditingSelectedBooking(
+                                                    false,
+                                                );
+                                            }}
                                             className="block w-full p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                                         >
                                             <header className="flex items-start justify-between gap-4">

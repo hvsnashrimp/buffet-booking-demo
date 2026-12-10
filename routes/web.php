@@ -11,9 +11,6 @@ Route::middleware('auth')->group(function () {
     Route::get('dashboard', [BookingController::class, 'index'])->name('dashboard');
     Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
-    Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
-    Route::patch('bookings/{booking}/payment-details', [BookingController::class, 'updatePaymentDetails'])
-        ->name('bookings.payment-details.update');
 
     Route::get('salespeople', [SalespersonController::class, 'index'])->name('salespeople.index');
     Route::post('salespeople', [SalespersonController::class, 'store'])->name('salespeople.store');

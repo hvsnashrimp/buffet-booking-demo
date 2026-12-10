@@ -3,9 +3,8 @@
 use App\Models\Booking;
 use App\Models\Salesperson;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
-test('users can view booking details and update payment information', function () {
+test('booking detail and payment update routes are unavailable', function () {
     $user = User::factory()->create();
     $salesperson = Salesperson::create([
         'name' => 'Alya',
@@ -36,37 +35,26 @@ test('users can view booking details and update payment information', function (
 
     $booking = Booking::query()->sole();
 
-    $this->get(route('bookings.show', $booking))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('bookings/show')
-            ->where('booking.customer_name', 'Example Guest')
-            ->where('booking.salesperson.name', 'Alya')
-            ->where('booking.total_amount', '250')
-            ->where('booking.receipt_number', null)
-            ->where('booking.voucher_number', 'VCH-1001')
-            ->where('booking.table_number', 'A12'),
-        );
-
-    $this->patch(route('bookings.payment-details.update', $booking), [
+    $this->get('/bookings/'.$booking->id)->assertNotFound();
+    $this->patch('/bookings/'.$booking->id.'/payment-details', [
         'payment_status' => 'unpaid',
         'deposit_amount_received' => '100.00',
         'balance_amount_received' => '0.00',
         'receipt_number' => 'RCT-1001',
         'voucher_number' => 'VCH-1002',
-    ])->assertRedirect(route('bookings.show', $booking));
+    ])->assertNotFound();
 
     $this->assertDatabaseHas('bookings', [
         'id' => $booking->id,
         'payment_status' => 'unpaid',
-        'deposit_amount_received' => '100.00',
+        'deposit_amount_received' => '0.00',
         'balance_amount_received' => '0.00',
-        'receipt_number' => 'RCT-1001',
-        'voucher_number' => 'VCH-1002',
+        'receipt_number' => null,
+        'voucher_number' => 'VCH-1001',
     ]);
 });
 
-test('payment details reject invalid status and overlong receipt or voucher numbers', function () {
+test('booking creation rejects invalid status and overlong receipt or voucher numbers', function () {
     $user = User::factory()->create();
     $salesperson = Salesperson::create([
         'name' => 'Alya',
@@ -74,9 +62,10 @@ test('payment details reject invalid status and overlong receipt or voucher numb
     ]);
 
     $this->actingAs($user)
+        ->from(route('bookings.index'))
         ->post(route('bookings.store'), [
             'salesperson_id' => $salesperson->id,
-            'payment_status' => 'unpaid',
+            'payment_status' => 'partial',
             'deposit_amount_received' => '0.00',
             'balance_amount_received' => '0.00',
             'customer_name' => 'Example Guest',
@@ -90,14 +79,6 @@ test('payment details reject invalid status and overlong receipt or voucher numb
             'children_price' => '50.00',
             'infant_price' => '0.00',
             'buffet_date' => '2026-12-20',
-        ]);
-
-    $booking = Booking::query()->sole();
-
-    $this->from(route('bookings.show', $booking))
-        ->patch(route('bookings.payment-details.update', $booking), [
-            'payment_status' => 'partial',
-            'deposit_amount_received' => '0.00',
             'receipt_number' => str_repeat('R', 101),
             'voucher_number' => str_repeat('V', 101),
         ])
@@ -107,13 +88,7 @@ test('payment details reject invalid status and overlong receipt or voucher numb
             'voucher_number',
         ]);
 
-    $this->assertDatabaseHas('bookings', [
-        'id' => $booking->id,
-        'payment_status' => 'unpaid',
-        'deposit_amount_received' => '0.00',
-        'balance_amount_received' => '0.00',
-        'receipt_number' => null,
-    ]);
+    $this->assertDatabaseCount('bookings', 0);
 });
 
 test('paid bookings record the full amount and require it to equal the total', function () {

@@ -1,4 +1,4 @@
-import { Form, Head, Link, useForm } from '@inertiajs/react';
+import { Form, Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import BookingController from '@/actions/App/Http/Controllers/BookingController';
 import SalespersonController from '@/actions/App/Http/Controllers/SalespersonController';
@@ -7,10 +7,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    index as bookingsIndex,
-    show as bookingsShow,
-} from '@/routes/bookings';
+import { index as bookingsIndex } from '@/routes/bookings';
 
 type Salesperson = {
     id: number;
@@ -887,12 +884,6 @@ export default function Bookings({
                                         </p>
                                     </div>
                                 </div>
-                                <Link
-                                    href={bookingsShow(selectedBooking.id)}
-                                    className="mt-4 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline"
-                                >
-                                    View details and payment
-                                </Link>
                             </>
                         )}
                     </section>
@@ -1017,14 +1008,6 @@ export default function Bookings({
                                                 </time>
                                             </header>
                                         </button>
-                                        <div className="flex justify-end border-t px-5 py-3">
-                                            <Link
-                                                href={bookingsShow(booking.id)}
-                                                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-                                            >
-                                                View details and payment
-                                            </Link>
-                                        </div>
                                     </article>
                                 ))}
                             </div>

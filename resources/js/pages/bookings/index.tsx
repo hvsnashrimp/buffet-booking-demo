@@ -55,8 +55,6 @@ type PriceRate = {
 type PageProps = {
     bookings: Booking[];
     salespeople: Salesperson[];
-    totalAmount: string;
-    pricedBookingCount: number;
     priceRates: Partial<Record<FixedPriceCategory, PriceRate>>;
 };
 
@@ -87,8 +85,6 @@ const formatRinggit = (amount: string | number) =>
 export default function Bookings({
     bookings,
     salespeople,
-    totalAmount,
-    pricedBookingCount,
     priceRates,
 }: PageProps) {
     const newSalespersonForm = useForm({ name: '' });
@@ -107,6 +103,9 @@ export default function Bookings({
     const [salespersonId, setSalespersonId] = useState('');
     const [guestNameSearch, setGuestNameSearch] = useState('');
     const [buffetDateFilter, setBuffetDateFilter] = useState('');
+    const [selectedBooking, setSelectedBooking] = useState<Booking | null>(
+        null,
+    );
 
     const calculatedTotalAmount =
         adultPrice !== '' && childrenPrice !== '' && infantPrice !== ''
@@ -820,33 +819,82 @@ export default function Bookings({
                 </div>
 
                 <div className="space-y-8">
-                    <section className="rounded-xl border bg-card p-5 shadow-sm">
-                        <div className="grid gap-5 sm:grid-cols-2">
+                    <section
+                        className="rounded-xl border bg-card p-5 shadow-sm"
+                        aria-live="polite"
+                    >
+                        {selectedBooking === null ? (
                             <div>
-                                <p className="text-sm text-muted-foreground">
-                                    Total booking value
+                                <p className="font-semibold">
+                                    Booking summary
                                 </p>
-                                <p className="mt-1 text-2xl font-semibold">
-                                    {formatRinggit(totalAmount)}
-                                </p>
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    From {pricedBookingCount} booking
-                                    {pricedBookingCount === 1 ? '' : 's'} with
-                                    prices entered
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    Select a booking from the list to see its
+                                    total and pax.
                                 </p>
                             </div>
-                            <div>
-                                <p className="text-sm text-muted-foreground">
-                                    Bookings
-                                </p>
-                                <p className="mt-1 text-2xl font-semibold">
-                                    {bookings.length}
-                                </p>
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    Recorded bookings
-                                </p>
-                            </div>
-                        </div>
+                        ) : (
+                            <>
+                                <div className="flex items-start justify-between gap-4">
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">
+                                            Selected booking
+                                        </p>
+                                        <h2 className="mt-1 text-lg font-semibold">
+                                            {selectedBooking.customer_name}
+                                        </h2>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                            setSelectedBooking(null)
+                                        }
+                                    >
+                                        Clear selection
+                                    </Button>
+                                </div>
+                                <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">
+                                            Total booking value
+                                        </p>
+                                        <p className="mt-1 text-3xl font-bold text-primary">
+                                            {selectedBooking.total_amount ===
+                                            null
+                                                ? 'Price not recorded'
+                                                : formatRinggit(
+                                                      selectedBooking.total_amount,
+                                                  )}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">
+                                            Total pax
+                                        </p>
+                                        <p className="mt-1 text-3xl font-bold">
+                                            {selectedBooking.adult_count +
+                                                selectedBooking.children_count +
+                                                selectedBooking.infant_count}
+                                        </p>
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            {selectedBooking.adult_count}{' '}
+                                            adults ·{' '}
+                                            {selectedBooking.children_count}{' '}
+                                            children ·{' '}
+                                            {selectedBooking.infant_count}{' '}
+                                            infants
+                                        </p>
+                                    </div>
+                                </div>
+                                <Link
+                                    href={bookingsShow(selectedBooking.id)}
+                                    className="mt-4 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline"
+                                >
+                                    View details and payment
+                                </Link>
+                            </>
+                        )}
                     </section>
 
                     <section className="space-y-4">
@@ -917,12 +965,25 @@ export default function Bookings({
                         ) : (
                             <div className="grid gap-4">
                                 {filteredBookings.map((booking, index) => (
-                                    <Link
+                                    <article
                                         key={booking.id}
-                                        href={bookingsShow(booking.id)}
-                                        className="block rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                        className={`overflow-hidden rounded-xl border bg-card shadow-sm transition-colors ${
+                                            selectedBooking?.id === booking.id
+                                                ? 'border-primary ring-1 ring-primary'
+                                                : 'hover:border-primary'
+                                        }`}
                                     >
-                                        <article className="space-y-4 rounded-xl border bg-card p-5 shadow-sm transition-colors hover:border-primary">
+                                        <button
+                                            type="button"
+                                            aria-pressed={
+                                                selectedBooking?.id ===
+                                                booking.id
+                                            }
+                                            onClick={() =>
+                                                setSelectedBooking(booking)
+                                            }
+                                            className="block w-full p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                                        >
                                             <header className="flex items-start justify-between gap-4">
                                                 <div>
                                                     <h3 className="font-semibold">
@@ -955,33 +1016,16 @@ export default function Bookings({
                                                         'Not set'}
                                                 </time>
                                             </header>
-                                            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-                                                <p className="text-sm text-muted-foreground">
-                                                    {booking.adult_count} adults
-                                                    · {booking.children_count}{' '}
-                                                    children ·{' '}
-                                                    {booking.infant_count}{' '}
-                                                    infants
-                                                </p>
-                                                <p className="text-sm font-semibold">
-                                                    {booking.total_amount ===
-                                                    null
-                                                        ? 'Price not entered'
-                                                        : formatRinggit(
-                                                              booking.total_amount,
-                                                          )}
-                                                </p>
-                                                <div className="flex flex-wrap gap-2 text-xs">
-                                                    <span className="rounded-full border px-2.5 py-1">
-                                                        {booking.payment_status ===
-                                                        'paid'
-                                                            ? 'Paid in full'
-                                                            : 'Unpaid'}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </article>
-                                    </Link>
+                                        </button>
+                                        <div className="flex justify-end border-t px-5 py-3">
+                                            <Link
+                                                href={bookingsShow(booking.id)}
+                                                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                                            >
+                                                View details and payment
+                                            </Link>
+                                        </div>
+                                    </article>
                                 ))}
                             </div>
                         )}

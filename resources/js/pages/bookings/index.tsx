@@ -106,6 +106,7 @@ export default function Bookings({
     const [salespersonId, setSalespersonId] = useState('');
     const [guestNameSearch, setGuestNameSearch] = useState('');
     const [buffetDateFilter, setBuffetDateFilter] = useState('');
+    const [currentBookingPage, setCurrentBookingPage] = useState(1);
     const [selectedBookingId, setSelectedBookingId] = useState<number | null>(
         null,
     );
@@ -130,6 +131,15 @@ export default function Bookings({
 
         return matchesGuestName && matchesBuffetDate;
     });
+    const bookingsPerPage = 10;
+    const totalBookingPages = Math.ceil(
+        filteredBookings.length / bookingsPerPage,
+    );
+    const firstBookingIndex = (currentBookingPage - 1) * bookingsPerPage;
+    const paginatedBookings = filteredBookings.slice(
+        firstBookingIndex,
+        firstBookingIndex + bookingsPerPage,
+    );
 
     const resetBookingFormState = () => {
         setPriceCategory('');
@@ -155,7 +165,10 @@ export default function Bookings({
             cancelSelectedBookingEdit();
         }
 
-        setSelectedBookingId(booking.id);
+        setSelectedBookingId(
+            selectedBookingId === booking.id ? null : booking.id,
+        );
+        setIsEditingSelectedBooking(false);
     };
 
     const startSelectedBookingEdit = () => {
@@ -233,7 +246,7 @@ export default function Bookings({
                                         setSalespersonId(event.target.value)
                                     }
                                     required
-                                    className="h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                    className="h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                 >
                                     <option value="" disabled>
                                         Select a salesperson
@@ -289,9 +302,7 @@ export default function Bookings({
                                     </Button>
                                 </div>
                                 <InputError
-                                    message={
-                                        newSalespersonForm.errors.name
-                                    }
+                                    message={newSalespersonForm.errors.name}
                                 />
                             </div>
                         </div>
@@ -363,7 +374,7 @@ export default function Bookings({
                                                     name="customer_category"
                                                     required
                                                     defaultValue=""
-                                                    className="h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                                    className="h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                                 >
                                                     <option value="" disabled>
                                                         Select a category
@@ -517,7 +528,7 @@ export default function Bookings({
                                                         event.target.value,
                                                     )
                                                 }
-                                                className="h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                                className="h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                             >
                                                 <option value="" disabled>
                                                     Select a price category
@@ -656,7 +667,7 @@ export default function Bookings({
                                                 name="remarks"
                                                 rows={4}
                                                 maxLength={5000}
-                                                className="w-full rounded-md border border-input bg-control px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                                className="w-full rounded-md border border-input bg-control px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                                 placeholder="Optional notes"
                                             />
                                             <InputError
@@ -874,21 +885,8 @@ export default function Bookings({
                 </div>
 
                 <div className="space-y-8">
-                    <section
-                        className="rounded-xl border bg-card p-5 shadow-sm"
-                        aria-live="polite"
-                    >
-                        {selectedBooking === null ? (
-                            <div>
-                                <p className="font-semibold">
-                                    Booking summary
-                                </p>
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    Select a booking from the list to see its
-                                    total and pax.
-                                </p>
-                            </div>
-                        ) : isEditingSelectedBooking ? (
+                    {selectedBooking !== null && isEditingSelectedBooking && (
+                        <section className="rounded-xl border bg-card p-5 shadow-sm">
                             <Form
                                 {...BookingController.update.form(
                                     selectedBooking.id,
@@ -967,7 +965,10 @@ export default function Bookings({
                                                         {Object.entries(
                                                             categoryLabels,
                                                         ).map(
-                                                            ([value, label]) => (
+                                                            ([
+                                                                value,
+                                                                label,
+                                                            ]) => (
                                                                 <option
                                                                     key={value}
                                                                     value={
@@ -1110,7 +1111,10 @@ export default function Bookings({
                                                         {Object.entries(
                                                             priceCategoryLabels,
                                                         ).map(
-                                                            ([value, label]) => (
+                                                            ([
+                                                                value,
+                                                                label,
+                                                            ]) => (
                                                                 <option
                                                                     key={value}
                                                                     value={
@@ -1302,7 +1306,7 @@ export default function Bookings({
                                                         selectedBooking.remarks ??
                                                         ''
                                                     }
-                                                    className="w-full rounded-md border border-input bg-control px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
+                                                    className="w-full rounded-md border border-input bg-control px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35"
                                                 />
                                                 <InputError
                                                     message={errors.remarks}
@@ -1439,85 +1443,14 @@ export default function Bookings({
                                     </>
                                 )}
                             </Form>
-                        ) : (
-                            <>
-                                <div className="flex items-start justify-between gap-4">
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">
-                                            Selected booking
-                                        </p>
-                                        <h2 className="mt-1 text-lg font-semibold">
-                                            {selectedBooking.customer_name}
-                                        </h2>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={() =>
-                                                setIsEditingSelectedBooking(
-                                                    true,
-                                                )
-                                            }
-                                        >
-                                            Edit
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={() => {
-                                                setSelectedBookingId(null);
-                                                setIsEditingSelectedBooking(
-                                                    false,
-                                                );
-                                            }}
-                                        >
-                                            Clear selection
-                                        </Button>
-                                    </div>
-                                </div>
-                                <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">
-                                            Total booking value
-                                        </p>
-                                        <p className="mt-1 text-3xl font-bold text-primary">
-                                            {selectedBooking.total_amount ===
-                                            null
-                                                ? 'Price not recorded'
-                                                : formatRinggit(
-                                                      selectedBooking.total_amount,
-                                                  )}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">
-                                            Total pax
-                                        </p>
-                                        <p className="mt-1 text-3xl font-bold">
-                                            {selectedBooking.adult_count +
-                                                selectedBooking.children_count +
-                                                selectedBooking.infant_count}
-                                        </p>
-                                        <p className="mt-1 text-sm text-muted-foreground">
-                                            {selectedBooking.adult_count}{' '}
-                                            adults ·{' '}
-                                            {selectedBooking.children_count}{' '}
-                                            children ·{' '}
-                                            {selectedBooking.infant_count}{' '}
-                                            infants
-                                        </p>
-                                    </div>
-                                </div>
-                            </>
-                        )}
-                    </section>
+                        </section>
+                    )}
 
                     <section className="space-y-4">
                         <Heading
                             variant="small"
                             title="Bookings"
-                            description={`${filteredBookings.length} of ${bookings.length} bookings shown`}
+                            description={`${filteredBookings.length} bookings match your filters`}
                         />
 
                         <div className="grid gap-4 rounded-xl border p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
@@ -1530,11 +1463,14 @@ export default function Bookings({
                                         id="guest_name_search"
                                         type="search"
                                         value={guestNameSearch}
-                                        onChange={(event) =>
+                                        onChange={(event) => {
                                             setGuestNameSearch(
                                                 event.target.value,
-                                            )
-                                        }
+                                            );
+                                            setCurrentBookingPage(1);
+                                            setSelectedBookingId(null);
+                                            setIsEditingSelectedBooking(false);
+                                        }}
                                         placeholder="Enter guest name"
                                     />
                                 </div>
@@ -1546,11 +1482,14 @@ export default function Bookings({
                                         id="buffet_date_filter"
                                         type="date"
                                         value={buffetDateFilter}
-                                        onChange={(event) =>
+                                        onChange={(event) => {
                                             setBuffetDateFilter(
                                                 event.target.value,
-                                            )
-                                        }
+                                            );
+                                            setCurrentBookingPage(1);
+                                            setSelectedBookingId(null);
+                                            setIsEditingSelectedBooking(false);
+                                        }}
                                     />
                                 </div>
                             </div>
@@ -1560,6 +1499,9 @@ export default function Bookings({
                                 onClick={() => {
                                     setGuestNameSearch('');
                                     setBuffetDateFilter('');
+                                    setCurrentBookingPage(1);
+                                    setSelectedBookingId(null);
+                                    setIsEditingSelectedBooking(false);
                                 }}
                                 disabled={
                                     guestNameSearch === '' &&
@@ -1580,7 +1522,7 @@ export default function Bookings({
                             </p>
                         ) : (
                             <div className="grid gap-4">
-                                {filteredBookings.map((booking, index) => (
+                                {paginatedBookings.map((booking, index) => (
                                     <article
                                         key={booking.id}
                                         className={`overflow-hidden rounded-xl border bg-card shadow-sm transition-colors ${
@@ -1591,24 +1533,22 @@ export default function Bookings({
                                     >
                                         <button
                                             type="button"
-                                            aria-pressed={
-                                                selectedBookingId ===
-                                                booking.id
+                                            aria-expanded={
+                                                selectedBookingId === booking.id
                                             }
-                                            onClick={() => {
-                                                setSelectedBookingId(
-                                                    booking.id,
-                                                );
-                                                setIsEditingSelectedBooking(
-                                                    false,
-                                                );
-                                            }}
-                                            className="block w-full p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                                            aria-controls={`booking-details-${booking.id}`}
+                                            onClick={() =>
+                                                selectBooking(booking)
+                                            }
+                                            className="block w-full p-5 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
                                         >
                                             <header className="flex items-start justify-between gap-4">
                                                 <div>
                                                     <h3 className="font-semibold">
-                                                        {index + 1}.{' '}
+                                                        {firstBookingIndex +
+                                                            index +
+                                                            1}
+                                                        .{' '}
                                                         {booking.customer_name}
                                                     </h3>
                                                     <p className="mt-1 text-sm text-muted-foreground">
@@ -1638,8 +1578,299 @@ export default function Bookings({
                                                 </time>
                                             </header>
                                         </button>
+                                        {selectedBookingId === booking.id && (
+                                            <section
+                                                id={`booking-details-${booking.id}`}
+                                                className="border-t bg-muted/20 p-5"
+                                            >
+                                                <div className="flex items-start justify-between gap-4">
+                                                    <h4 className="font-semibold">
+                                                        Booking details
+                                                    </h4>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        onClick={
+                                                            startSelectedBookingEdit
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                </div>
+                                                <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Phone
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {booking.phone}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Customer category
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {
+                                                                categoryLabels[
+                                                                    booking
+                                                                        .customer_category
+                                                                ]
+                                                            }
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Buffet date
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {booking.buffet_date ??
+                                                                'Not set'}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Table
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {booking.table_number ??
+                                                                'Not set'}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Price category
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {booking.price_category ===
+                                                            null
+                                                                ? 'Not set'
+                                                                : priceCategoryLabels[
+                                                                      booking
+                                                                          .price_category
+                                                                  ]}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Guests
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {
+                                                                booking.adult_count
+                                                            }{' '}
+                                                            adults ·{' '}
+                                                            {
+                                                                booking.children_count
+                                                            }{' '}
+                                                            children ·{' '}
+                                                            {
+                                                                booking.infant_count
+                                                            }{' '}
+                                                            infants
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Total
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {booking.total_amount ===
+                                                            null
+                                                                ? 'Price not recorded'
+                                                                : formatRinggit(
+                                                                      booking.total_amount,
+                                                                  )}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Adult price
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {booking.adult_price ===
+                                                            null
+                                                                ? 'Not recorded'
+                                                                : formatRinggit(
+                                                                      booking.adult_price,
+                                                                  )}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Children price
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {booking.children_price ===
+                                                            null
+                                                                ? 'Not recorded'
+                                                                : formatRinggit(
+                                                                      booking.children_price,
+                                                                  )}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Infant price
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {booking.infant_price ===
+                                                            null
+                                                                ? 'Not recorded'
+                                                                : formatRinggit(
+                                                                      booking.infant_price,
+                                                                  )}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Payment status
+                                                        </dt>
+                                                        <dd className="font-medium capitalize">
+                                                            {
+                                                                booking.payment_status
+                                                            }
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Deposit received
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {formatRinggit(
+                                                                booking.deposit_amount_received,
+                                                            )}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Balance received
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {formatRinggit(
+                                                                booking.balance_amount_received,
+                                                            )}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Salesperson
+                                                        </dt>
+                                                        <dd className="font-medium">
+                                                            {
+                                                                booking
+                                                                    .salesperson
+                                                                    .name
+                                                            }
+                                                        </dd>
+                                                    </div>
+                                                    {booking.receipt_number !==
+                                                        null && (
+                                                        <div>
+                                                            <dt className="text-sm text-muted-foreground">
+                                                                Receipt No.
+                                                            </dt>
+                                                            <dd className="font-medium">
+                                                                {
+                                                                    booking.receipt_number
+                                                                }
+                                                            </dd>
+                                                        </div>
+                                                    )}
+                                                    {booking.voucher_number !==
+                                                        null && (
+                                                        <div>
+                                                            <dt className="text-sm text-muted-foreground">
+                                                                Voucher No.
+                                                            </dt>
+                                                            <dd className="font-medium">
+                                                                {
+                                                                    booking.voucher_number
+                                                                }
+                                                            </dd>
+                                                        </div>
+                                                    )}
+                                                    {booking.remarks !==
+                                                        null && (
+                                                        <div className="sm:col-span-2">
+                                                            <dt className="text-sm text-muted-foreground">
+                                                                Remarks
+                                                            </dt>
+                                                            <dd className="font-medium">
+                                                                {
+                                                                    booking.remarks
+                                                                }
+                                                            </dd>
+                                                        </div>
+                                                    )}
+                                                </dl>
+                                            </section>
+                                        )}
                                     </article>
                                 ))}
+                                {totalBookingPages > 1 && (
+                                    <nav
+                                        aria-label="Booking list pages"
+                                        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                                    >
+                                        <p className="text-sm text-muted-foreground">
+                                            Showing {firstBookingIndex + 1} to{' '}
+                                            {Math.min(
+                                                firstBookingIndex +
+                                                    bookingsPerPage,
+                                                filteredBookings.length,
+                                            )}{' '}
+                                            of {filteredBookings.length}{' '}
+                                            bookings
+                                        </p>
+                                        <div className="flex items-center gap-2">
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                disabled={
+                                                    currentBookingPage === 1
+                                                }
+                                                onClick={() => {
+                                                    setCurrentBookingPage(
+                                                        currentBookingPage - 1,
+                                                    );
+                                                    setSelectedBookingId(null);
+                                                    setIsEditingSelectedBooking(
+                                                        false,
+                                                    );
+                                                }}
+                                            >
+                                                Previous
+                                            </Button>
+                                            <span
+                                                aria-live="polite"
+                                                className="min-w-20 text-center text-sm text-muted-foreground"
+                                            >
+                                                Page {currentBookingPage} of{' '}
+                                                {totalBookingPages}
+                                            </span>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                disabled={
+                                                    currentBookingPage ===
+                                                    totalBookingPages
+                                                }
+                                                onClick={() => {
+                                                    setCurrentBookingPage(
+                                                        currentBookingPage + 1,
+                                                    );
+                                                    setSelectedBookingId(null);
+                                                    setIsEditingSelectedBooking(
+                                                        false,
+                                                    );
+                                                }}
+                                            >
+                                                Next
+                                            </Button>
+                                        </div>
+                                    </nav>
+                                )}
                             </div>
                         )}
                     </section>

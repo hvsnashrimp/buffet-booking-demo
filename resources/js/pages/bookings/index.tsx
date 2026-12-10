@@ -131,6 +131,56 @@ export default function Bookings({
         return matchesGuestName && matchesBuffetDate;
     });
 
+    const resetBookingFormState = () => {
+        setPriceCategory('');
+        setAdultPrice('');
+        setChildrenPrice('');
+        setInfantPrice('');
+        setAdultCount('0');
+        setChildrenCount('0');
+        setInfantCount('0');
+        setPaymentStatus('');
+        setDepositAmountReceived('0.00');
+        setBalanceAmountReceived('0.00');
+        setSalespersonId('');
+    };
+
+    const cancelSelectedBookingEdit = () => {
+        setIsEditingSelectedBooking(false);
+        resetBookingFormState();
+    };
+
+    const selectBooking = (booking: Booking) => {
+        if (isEditingSelectedBooking) {
+            cancelSelectedBookingEdit();
+        }
+
+        setSelectedBookingId(booking.id);
+    };
+
+    const startSelectedBookingEdit = () => {
+        if (selectedBooking === null) {
+            return;
+        }
+
+        setPriceCategory(selectedBooking.price_category ?? '');
+        setAdultPrice(selectedBooking.adult_price ?? '');
+        setChildrenPrice(selectedBooking.children_price ?? '');
+        setInfantPrice(selectedBooking.infant_price ?? '');
+        setAdultCount(String(selectedBooking.adult_count));
+        setChildrenCount(String(selectedBooking.children_count));
+        setInfantCount(String(selectedBooking.infant_count));
+        setPaymentStatus(selectedBooking.payment_status);
+        setDepositAmountReceived(selectedBooking.deposit_amount_received);
+        setBalanceAmountReceived(selectedBooking.balance_amount_received);
+        setSalespersonId(String(selectedBooking.salesperson.id));
+        setIsEditingSelectedBooking(true);
+    };
+
+    const bookingBeingEdited = isEditingSelectedBooking
+        ? selectedBooking
+        : null;
+
     const updatePaymentStatus = (status: 'paid' | 'unpaid') => {
         setPaymentStatus(status);
 

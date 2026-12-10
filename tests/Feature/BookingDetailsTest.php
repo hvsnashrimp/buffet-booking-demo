@@ -3,6 +3,7 @@
 use App\Models\Booking;
 use App\Models\Salesperson;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('booking detail and payment update routes are unavailable', function () {
     $user = User::factory()->create();
@@ -35,7 +36,7 @@ test('booking detail and payment update routes are unavailable', function () {
 
     $booking = Booking::query()->sole();
 
-    $this->get('/bookings/'.$booking->id)->assertNotFound();
+    $this->get('/bookings/'.$booking->id)->assertStatus(405);
     $this->patch('/bookings/'.$booking->id.'/payment-details', [
         'payment_status' => 'unpaid',
         'deposit_amount_received' => '100.00',
@@ -51,6 +52,144 @@ test('booking detail and payment update routes are unavailable', function () {
         'balance_amount_received' => '0.00',
         'receipt_number' => null,
         'voucher_number' => 'VCH-1001',
+    ]);
+});
+
+test('users can edit a booking from the bookings list', function () {
+    $user = User::factory()->create();
+    $salesperson = Salesperson::create([
+        'name' => 'Alya',
+        'normalized_name' => 'alya',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('bookings.store'), [
+            'salesperson_id' => $salesperson->id,
+            'payment_status' => 'unpaid',
+            'deposit_amount_received' => '0.00',
+            'balance_amount_received' => '0.00',
+            'customer_name' => 'Example Guest',
+            'customer_category' => 'personal',
+            'price_category' => 'normal',
+            'phone' => '0123456789',
+            'adult_count' => 2,
+            'children_count' => 1,
+            'infant_count' => 0,
+            'adult_price' => '100.00',
+            'children_price' => '50.00',
+            'infant_price' => '0.00',
+            'buffet_date' => '2026-12-20',
+            'voucher_number' => 'VCH-1001',
+            'table_number' => 'A12',
+        ])
+        ->assertRedirect(route('bookings.index'));
+
+    $booking = Booking::query()->sole();
+
+    $this->patch(route('bookings.update', $booking), [
+        'salesperson_id' => $salesperson->id,
+        'customer_name' => 'Updated Guest',
+        'customer_category' => 'corporate',
+        'price_category' => 'others',
+        'phone' => '0198765432',
+        'adult_count' => 3,
+        'children_count' => 1,
+        'infant_count' => 1,
+        'adult_price' => '100.00',
+        'children_price' => '50.00',
+        'infant_price' => '0.00',
+        'buffet_date' => '2026-12-21',
+        'table_number' => 'B05',
+        'payment_status' => 'unpaid',
+        'deposit_amount_received' => '100.00',
+        'balance_amount_received' => '50.00',
+        'receipt_number' => 'RCT-1001',
+        'voucher_number' => 'VCH-1002',
+        'remarks' => 'Updated booking details',
+    ])->assertRedirect(route('bookings.index'));
+
+    $this->assertDatabaseHas('bookings', [
+        'id' => $booking->id,
+        'customer_name' => 'Updated Guest',
+        'customer_category' => 'corporate',
+        'price_category' => 'others',
+        'phone' => '0198765432',
+        'adult_count' => 3,
+        'children_count' => 1,
+        'infant_count' => 1,
+        'buffet_date' => '2026-12-21 00:00:00',
+        'table_number' => 'B05',
+        'payment_status' => 'unpaid',
+        'deposit_amount_received' => '100.00',
+        'balance_amount_received' => '50.00',
+        'receipt_number' => 'RCT-1001',
+        'voucher_number' => 'VCH-1002',
+        'remarks' => 'Updated booking details',
+    ]);
+
+    $this->get(route('bookings.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('bookings/index')
+            ->where('bookings.0.customer_name', 'Updated Guest')
+            ->where('bookings.0.total_amount', '350')
+            ->where('bookings.0.receipt_number', 'RCT-1001')
+            ->where('bookings.0.voucher_number', 'VCH-1002'),
+        );
+});
+
+test('booking updates reject paid totals that do not match the booking value', function () {
+    $user = User::factory()->create();
+    $salesperson = Salesperson::create([
+        'name' => 'Alya',
+        'normalized_name' => 'alya',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('bookings.store'), [
+            'salesperson_id' => $salesperson->id,
+            'customer_name' => 'Example Guest',
+            'customer_category' => 'personal',
+            'price_category' => 'normal',
+            'phone' => '0123456789',
+            'adult_count' => 2,
+            'children_count' => 1,
+            'infant_count' => 0,
+            'adult_price' => '100.00',
+            'children_price' => '50.00',
+            'infant_price' => '0.00',
+            'buffet_date' => '2026-12-20',
+            'payment_status' => 'unpaid',
+            'deposit_amount_received' => '0.00',
+            'balance_amount_received' => '0.00',
+        ]);
+
+    $booking = Booking::query()->sole();
+
+    $this->from(route('bookings.index'))
+        ->patch(route('bookings.update', $booking), [
+            'salesperson_id' => $salesperson->id,
+            'customer_name' => 'Example Guest',
+            'customer_category' => 'personal',
+            'price_category' => 'normal',
+            'phone' => '0123456789',
+            'adult_count' => 2,
+            'children_count' => 1,
+            'infant_count' => 0,
+            'adult_price' => '100.00',
+            'children_price' => '50.00',
+            'infant_price' => '0.00',
+            'buffet_date' => '2026-12-20',
+            'payment_status' => 'paid',
+            'deposit_amount_received' => '100.00',
+            'balance_amount_received' => '0.00',
+        ])
+        ->assertSessionHasErrors('deposit_amount_received');
+
+    $this->assertDatabaseHas('bookings', [
+        'id' => $booking->id,
+        'payment_status' => 'unpaid',
+        'deposit_amount_received' => '0.00',
     ]);
 });
 

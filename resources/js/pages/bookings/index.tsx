@@ -708,9 +708,7 @@ export default function Bookings({
                                                     }
                                                 />
                                                 <p className="text-xs text-muted-foreground">
-                                                    Enter the amount paid. It
-                                                    must match the booking
-                                                    total.
+                                                    Enter the amount paid.
                                                 </p>
                                             </div>
                                         )}

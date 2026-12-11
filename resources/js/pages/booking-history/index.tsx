@@ -86,7 +86,7 @@ export default function BookingHistory({ histories }: PageProps) {
                                                 history.buffet_date,
                                             )}
                                             {' · '}
-                                            Table {history.table_number ?? '—'}
+                                            Table {history.table_number ?? '-'}
                                         </p>
                                     </div>
                                     <p className="text-sm text-muted-foreground sm:text-right">

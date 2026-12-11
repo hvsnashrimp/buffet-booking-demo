@@ -1404,7 +1404,7 @@ export default function Bookings({
                                                         </div>
                                                         <div className="grid gap-2">
                                                             <Label htmlFor="edit_balance_amount_received">
-                                                                Balance received
+                                                                Balance
                                                             </Label>
                                                             <Input
                                                                 id="edit_balance_amount_received"

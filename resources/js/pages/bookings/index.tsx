@@ -95,7 +95,7 @@ const formatRinggit = (amount: string | number) =>
         currency: 'MYR',
     }).format(Number(amount));
 
-const editSelectClassName =
+const selectClassName =
     'h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35';
 
 export default function Bookings({
@@ -119,6 +119,9 @@ export default function Bookings({
     const [salespersonId, setSalespersonId] = useState('');
     const [guestNameSearch, setGuestNameSearch] = useState('');
     const [buffetDateFilter, setBuffetDateFilter] = useState('');
+    const [paymentStatusFilter, setPaymentStatusFilter] = useState<
+        Booking['payment_status'] | ''
+    >('');
     const [currentBookingPage, setCurrentBookingPage] = useState(1);
     const [selectedBookingId, setSelectedBookingId] = useState<number | null>(
         null,
@@ -141,8 +144,11 @@ export default function Bookings({
             .includes(normalizedGuestNameSearch);
         const matchesBuffetDate =
             buffetDateFilter === '' || booking.buffet_date === buffetDateFilter;
+        const matchesPaymentStatus =
+            paymentStatusFilter === '' ||
+            booking.payment_status === paymentStatusFilter;
 
-        return matchesGuestName && matchesBuffetDate;
+        return matchesGuestName && matchesBuffetDate && matchesPaymentStatus;
     });
     const bookingsPerPage = 10;
     const totalBookingPages = Math.ceil(
@@ -967,7 +973,7 @@ export default function Bookings({
                                                                     selectedBooking.customer_category
                                                                 }
                                                                 className={
-                                                                    editSelectClassName
+                                                                    selectClassName
                                                                 }
                                                                 required
                                                             >
@@ -1052,7 +1058,7 @@ export default function Bookings({
                                                                         .id
                                                                 }
                                                                 className={
-                                                                    editSelectClassName
+                                                                    selectClassName
                                                                 }
                                                                 required
                                                             >
@@ -1117,7 +1123,7 @@ export default function Bookings({
                                                                     ''
                                                                 }
                                                                 className={
-                                                                    editSelectClassName
+                                                                    selectClassName
                                                                 }
                                                                 required
                                                             >
@@ -1363,7 +1369,7 @@ export default function Bookings({
                                                                     selectedBooking.payment_status
                                                                 }
                                                                 className={
-                                                                    editSelectClassName
+                                                                    selectClassName
                                                                 }
                                                                 required
                                                             >
@@ -1474,7 +1480,7 @@ export default function Bookings({
                                                         name="edited_by_salesperson_id"
                                                         defaultValue=""
                                                         className={
-                                                            editSelectClassName
+                                                            selectClassName
                                                         }
                                                         required
                                                     >
@@ -1531,7 +1537,7 @@ export default function Bookings({
                         />
 
                         <div className="grid gap-4 rounded-xl border p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-                            <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                 <div className="grid gap-2">
                                     <Label htmlFor="guest_name_search">
                                         Search guest name
@@ -1553,7 +1559,7 @@ export default function Bookings({
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="buffet_date_filter">
-                                        Filter by buffet date
+                                        Filter by date
                                     </Label>
                                     <Input
                                         id="buffet_date_filter"
@@ -1569,6 +1575,37 @@ export default function Bookings({
                                         }}
                                     />
                                 </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="payment_status_filter">
+                                        Filter by payment 
+                                    </Label>
+                                    <select
+                                        id="payment_status_filter"
+                                        value={paymentStatusFilter}
+                                        onChange={(event) => {
+                                            const status = event.target.value;
+
+                                            if (
+                                                status === '' ||
+                                                status === 'paid' ||
+                                                status === 'unpaid'
+                                            ) {
+                                                setPaymentStatusFilter(status);
+                                            }
+
+                                            setCurrentBookingPage(1);
+                                            setSelectedBookingId(null);
+                                            setIsEditingSelectedBooking(false);
+                                        }}
+                                        className={selectClassName}
+                                    >
+                                        <option value="">
+                                            All payment statuses
+                                        </option>
+                                        <option value="paid">Paid</option>
+                                        <option value="unpaid">Unpaid</option>
+                                    </select>
+                                </div>
                             </div>
                             <Button
                                 type="button"
@@ -1576,13 +1613,15 @@ export default function Bookings({
                                 onClick={() => {
                                     setGuestNameSearch('');
                                     setBuffetDateFilter('');
+                                    setPaymentStatusFilter('');
                                     setCurrentBookingPage(1);
                                     setSelectedBookingId(null);
                                     setIsEditingSelectedBooking(false);
                                 }}
                                 disabled={
                                     guestNameSearch === '' &&
-                                    buffetDateFilter === ''
+                                    buffetDateFilter === '' &&
+                                    paymentStatusFilter === ''
                                 }
                             >
                                 Clear filters
@@ -1595,7 +1634,7 @@ export default function Bookings({
                             </p>
                         ) : filteredBookings.length === 0 ? (
                             <p className="rounded-xl border p-6 text-sm text-muted-foreground">
-                                No bookings match your search and date filter.
+                                No bookings match your search and filters.
                             </p>
                         ) : (
                             <div className="grid gap-4">

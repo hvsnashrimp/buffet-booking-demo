@@ -21,7 +21,7 @@ class BookingController extends Controller
 
         return Inertia::render('bookings/index', [
             'bookings' => Booking::query()
-                ->with('salesperson:id,name')
+                ->with(['salesperson:id,name', 'editedBy:id,name'])
                 ->selectRaw("*, {$totalAmountExpression} AS total_amount")
                 ->orderByDesc('buffet_date')
                 ->orderByDesc('created_at')
@@ -49,6 +49,12 @@ class BookingController extends Controller
                     'receipt_number' => $booking->receipt_number,
                     'voucher_number' => $booking->voucher_number,
                     'remarks' => $booking->remarks,
+                    'edited_by' => $booking->editedBy === null
+                        ? null
+                        : [
+                            'id' => $booking->editedBy->id,
+                            'name' => $booking->editedBy->name,
+                        ],
                     'salesperson' => [
                         'id' => $booking->salesperson->id,
                         'name' => $booking->salesperson->name,
@@ -83,7 +89,22 @@ class BookingController extends Controller
     public function update(Request $request, Booking $booking): RedirectResponse
     {
         $validated = $this->validateBooking($request, $booking);
-        $booking->update($validated);
+        $validatedEditor = $request->validate([
+            'edited_by_salesperson_id' => [
+                'required',
+                'integer',
+                Rule::exists('salespeople', 'id')->where('is_active', true),
+            ],
+        ]);
+        $booking->fill($validated);
+
+        if ($booking->isDirty()) {
+            $booking->edited_by_salesperson_id = (int) $validatedEditor['edited_by_salesperson_id'];
+
+            if (! $booking->save()) {
+                throw new \RuntimeException('Booking changes could not be saved.');
+            }
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Booking updated.']);
 

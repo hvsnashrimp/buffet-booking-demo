@@ -21,6 +21,11 @@ type Salesperson = {
     name: string;
 };
 
+type BookingEditor = {
+    id: number;
+    name: string;
+};
+
 type Booking = {
     id: number;
     customer_name: string;
@@ -49,6 +54,7 @@ type Booking = {
     receipt_number: string | null;
     voucher_number: string | null;
     remarks: string | null;
+    edited_by: BookingEditor | null;
     salesperson: Salesperson;
 };
 
@@ -1459,6 +1465,49 @@ export default function Bookings({
                                                     </div>
                                                 </section>
 
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit_edited_by_salesperson_id">
+                                                        Who&apos;s editing?
+                                                    </Label>
+                                                    <select
+                                                        id="edit_edited_by_salesperson_id"
+                                                        name="edited_by_salesperson_id"
+                                                        defaultValue=""
+                                                        className={
+                                                            editSelectClassName
+                                                        }
+                                                        required
+                                                    >
+                                                        <option
+                                                            value=""
+                                                            disabled
+                                                        >
+                                                            Select your name
+                                                        </option>
+                                                        {salespeople.map(
+                                                            (salesperson) => (
+                                                                <option
+                                                                    key={
+                                                                        salesperson.id
+                                                                    }
+                                                                    value={
+                                                                        salesperson.id
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        salesperson.name
+                                                                    }
+                                                                </option>
+                                                            ),
+                                                        )}
+                                                    </select>
+                                                    <InputError
+                                                        message={
+                                                            errors.edited_by_salesperson_id
+                                                        }
+                                                    />
+                                                </div>
+
                                                 <div className="flex justify-end">
                                                     <Button
                                                         type="submit"
@@ -1596,6 +1645,17 @@ export default function Bookings({
                                                                 .name
                                                         }
                                                     </p>
+                                                    {booking.edited_by !==
+                                                        null && (
+                                                        <p className="mt-1 text-xs text-muted-foreground">
+                                                            Edited by{' '}
+                                                            {
+                                                                booking
+                                                                    .edited_by
+                                                                    .name
+                                                            }
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <time
                                                     dateTime={

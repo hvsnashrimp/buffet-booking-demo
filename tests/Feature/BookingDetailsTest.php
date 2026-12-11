@@ -61,6 +61,10 @@ test('users can edit a booking from the bookings list', function () {
         'name' => 'Alya',
         'normalized_name' => 'alya',
     ]);
+    $editor = Salesperson::create([
+        'name' => 'Amir',
+        'normalized_name' => 'amir',
+    ]);
 
     $this->actingAs($user)
         ->post(route('bookings.store'), [
@@ -86,8 +90,9 @@ test('users can edit a booking from the bookings list', function () {
 
     $booking = Booking::query()->sole();
 
-    $this->patch(route('bookings.update', $booking), [
+    $editData = [
         'salesperson_id' => $salesperson->id,
+        'edited_by_salesperson_id' => $editor->id,
         'customer_name' => 'Updated Guest',
         'customer_category' => 'corporate',
         'price_category' => 'others',
@@ -106,10 +111,14 @@ test('users can edit a booking from the bookings list', function () {
         'receipt_number' => 'RCT-1001',
         'voucher_number' => 'VCH-1002',
         'remarks' => 'Updated booking details',
-    ])->assertRedirect(route('bookings.index'));
+    ];
+
+    $this->patch(route('bookings.update', $booking), $editData)
+        ->assertRedirect(route('bookings.index'));
 
     $this->assertDatabaseHas('bookings', [
         'id' => $booking->id,
+        'edited_by_salesperson_id' => $editor->id,
         'customer_name' => 'Updated Guest',
         'customer_category' => 'corporate',
         'price_category' => 'others',
@@ -127,6 +136,34 @@ test('users can edit a booking from the bookings list', function () {
         'remarks' => 'Updated booking details',
     ]);
 
+    $anotherEditor = Salesperson::create([
+        'name' => 'Sara',
+        'normalized_name' => 'sara',
+    ]);
+
+    $this->patch(
+        route('bookings.update', $booking),
+        array_merge($editData, ['edited_by_salesperson_id' => $anotherEditor->id]),
+    )->assertRedirect(route('bookings.index'));
+
+    $inactiveEditor = Salesperson::create([
+        'name' => 'Noor',
+        'normalized_name' => 'noor',
+        'is_active' => false,
+    ]);
+
+    $this->from(route('bookings.index'))
+        ->patch(
+            route('bookings.update', $booking),
+            array_merge($editData, ['edited_by_salesperson_id' => $inactiveEditor->id]),
+        )
+        ->assertSessionHasErrors('edited_by_salesperson_id');
+
+    $this->assertDatabaseHas('bookings', [
+        'id' => $booking->id,
+        'edited_by_salesperson_id' => $editor->id,
+    ]);
+
     $this->get(route('bookings.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -134,7 +171,9 @@ test('users can edit a booking from the bookings list', function () {
             ->where('bookings.0.customer_name', 'Updated Guest')
             ->where('bookings.0.total_amount', '350')
             ->where('bookings.0.receipt_number', 'RCT-1001')
-            ->where('bookings.0.voucher_number', 'VCH-1002'),
+            ->where('bookings.0.voucher_number', 'VCH-1002')
+            ->where('bookings.0.edited_by.id', $editor->id)
+            ->where('bookings.0.edited_by.name', $editor->name),
         );
 });
 
@@ -169,6 +208,7 @@ test('booking updates reject paid totals that do not match the booking value', f
     $this->from(route('bookings.index'))
         ->patch(route('bookings.update', $booking), [
             'salesperson_id' => $salesperson->id,
+            'edited_by_salesperson_id' => $salesperson->id,
             'customer_name' => 'Example Guest',
             'customer_category' => 'personal',
             'price_category' => 'normal',

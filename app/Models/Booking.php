@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $salesperson_id
+ * @property int|null $edited_by_salesperson_id
  * @property string $customer_name
  * @property string $customer_category
  * @property string|null $price_category
@@ -40,6 +41,14 @@ class Booking extends Model
     public function salesperson(): BelongsTo
     {
         return $this->belongsTo(Salesperson::class);
+    }
+
+    /**
+     * @return BelongsTo<Salesperson, $this>
+     */
+    public function editedBy(): BelongsTo
+    {
+        return $this->belongsTo(Salesperson::class, 'edited_by_salesperson_id');
     }
 
     /**

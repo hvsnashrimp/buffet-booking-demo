@@ -64,11 +64,11 @@ export default function BookingHistory({ histories }: PageProps) {
                 />
 
                 {histories.length === 0 ? (
-                    <p className="rounded-xl border p-6 text-sm text-muted-foreground">
+                    <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
                         No saved booking edits yet.
                     </p>
                 ) : (
-                    <div className="divide-y rounded-xl border">
+                    <div className="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground shadow-sm">
                         {histories.map((history) => (
                             <article
                                 key={history.id}
@@ -89,10 +89,14 @@ export default function BookingHistory({ histories }: PageProps) {
                                             Table {history.table_number ?? '-'}
                                         </p>
                                     </div>
-                                    <p className="text-sm text-muted-foreground sm:text-right">
-                                        Edited by {history.editor_name}
+                                    <p className="text-sm sm:text-right">
+                                        <span className="font-medium text-foreground">
+                                            Edited by {history.editor_name}
+                                        </span>
                                         <br />
-                                        {formatEditedAt(history.edited_at)}
+                                        <span className="text-muted-foreground">
+                                            {formatEditedAt(history.edited_at)}
+                                        </span>
                                     </p>
                                 </div>
 
@@ -103,7 +107,7 @@ export default function BookingHistory({ histories }: PageProps) {
                                     {history.changed_fields.map((field) => (
                                         <span
                                             key={field}
-                                            className="rounded-md border px-2 py-1 text-xs"
+                                            className="rounded-md border border-border bg-muted px-2 py-1 text-xs font-medium text-foreground"
                                         >
                                             {fieldLabels[field] ?? field}
                                         </span>

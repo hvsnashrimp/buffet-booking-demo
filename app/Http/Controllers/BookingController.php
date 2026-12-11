@@ -8,6 +8,7 @@ use App\Models\Salesperson;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -86,6 +87,60 @@ class BookingController extends Controller
         ]);
     }
 
+    public function history(): Response
+    {
+        return Inertia::render('booking-history/index', [
+            'histories' => DB::table('booking_edit_histories')
+                ->join('bookings', 'bookings.id', '=', 'booking_edit_histories.booking_id')
+                ->join('salespeople', 'salespeople.id', '=', 'booking_edit_histories.edited_by_salesperson_id')
+                ->orderByDesc('booking_edit_histories.created_at')
+                ->orderByDesc('booking_edit_histories.id')
+                ->get([
+                    'booking_edit_histories.id',
+                    'booking_edit_histories.changed_fields',
+                    'booking_edit_histories.created_at',
+                    'bookings.id as booking_id',
+                    'bookings.customer_name',
+                    'bookings.buffet_date',
+                    'bookings.table_number',
+                    'salespeople.name as editor_name',
+                ])
+                ->map(function (object $history): array {
+                    $decodedFields = json_decode(
+                        (string) $history->changed_fields,
+                        true,
+                        flags: JSON_THROW_ON_ERROR,
+                    );
+
+                    if (! is_array($decodedFields) || ! array_is_list($decodedFields)) {
+                        throw new \UnexpectedValueException('Stored booking edit history fields are invalid.');
+                    }
+
+                    $changedFields = [];
+
+                    foreach ($decodedFields as $field) {
+                        if (! is_string($field)) {
+                            throw new \UnexpectedValueException('Stored booking edit history fields are invalid.');
+                        }
+
+                        $changedFields[] = $field;
+                    }
+
+                    return [
+                        'id' => (int) $history->id,
+                        'changed_fields' => $changedFields,
+                        'edited_at' => $history->created_at,
+                        'booking_id' => (int) $history->booking_id,
+                        'customer_name' => $history->customer_name,
+                        'buffet_date' => $history->buffet_date,
+                        'table_number' => $history->table_number,
+                        'editor_name' => $history->editor_name,
+                    ];
+                })
+                ->all(),
+        ]);
+    }
+
     public function update(Request $request, Booking $booking): RedirectResponse
     {
         $validated = $this->validateBooking($request, $booking);
@@ -96,15 +151,31 @@ class BookingController extends Controller
                 Rule::exists('salespeople', 'id')->where('is_active', true),
             ],
         ]);
-        $booking->fill($validated);
 
-        if ($booking->isDirty()) {
+        DB::transaction(function () use ($booking, $validated, $validatedEditor): void {
+            $booking->fill($validated);
+            $changedFields = array_keys($booking->getDirty());
+
+            if ($changedFields === []) {
+                return;
+            }
+
             $booking->edited_by_salesperson_id = (int) $validatedEditor['edited_by_salesperson_id'];
 
             if (! $booking->save()) {
                 throw new \RuntimeException('Booking changes could not be saved.');
             }
-        }
+
+            $timestamp = now();
+
+            DB::table('booking_edit_histories')->insert([
+                'booking_id' => $booking->id,
+                'edited_by_salesperson_id' => $booking->edited_by_salesperson_id,
+                'changed_fields' => json_encode($changedFields, JSON_THROW_ON_ERROR),
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
+            ]);
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Booking updated.']);
 

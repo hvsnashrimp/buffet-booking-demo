@@ -3,6 +3,7 @@
 use App\Models\Booking;
 use App\Models\Salesperson;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('booking detail and payment update routes are unavailable', function () {
@@ -116,6 +117,25 @@ test('users can edit a booking from the bookings list', function () {
     $this->patch(route('bookings.update', $booking), $editData)
         ->assertRedirect(route('bookings.index'));
 
+    $history = DB::table('booking_edit_histories')->sole();
+    $changedFields = json_decode($history->changed_fields, true, flags: JSON_THROW_ON_ERROR);
+
+    expect($changedFields)->toEqualCanonicalizing([
+        'customer_name',
+        'customer_category',
+        'price_category',
+        'phone',
+        'adult_count',
+        'infant_count',
+        'buffet_date',
+        'table_number',
+        'deposit_amount_received',
+        'balance_amount_received',
+        'receipt_number',
+        'voucher_number',
+        'remarks',
+    ]);
+
     $this->assertDatabaseHas('bookings', [
         'id' => $booking->id,
         'edited_by_salesperson_id' => $editor->id,
@@ -145,6 +165,7 @@ test('users can edit a booking from the bookings list', function () {
         route('bookings.update', $booking),
         array_merge($editData, ['edited_by_salesperson_id' => $anotherEditor->id]),
     )->assertRedirect(route('bookings.index'));
+    $this->assertDatabaseCount('booking_edit_histories', 1);
 
     $inactiveEditor = Salesperson::create([
         'name' => 'Noor',
@@ -163,6 +184,18 @@ test('users can edit a booking from the bookings list', function () {
         'id' => $booking->id,
         'edited_by_salesperson_id' => $editor->id,
     ]);
+
+    $this->get(route('booking-history.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('booking-history/index')
+            ->has('histories', 1)
+            ->where('histories.0.editor_name', $editor->name)
+            ->where('histories.0.booking_id', $booking->id)
+            ->where('histories.0.customer_name', 'Updated Guest')
+            ->where('histories.0.changed_fields', $changedFields)
+            ->has('histories.0.edited_at'),
+        );
 
     $this->get(route('bookings.index'))
         ->assertOk()
@@ -231,6 +264,7 @@ test('booking updates reject paid totals that do not match the booking value', f
         'payment_status' => 'unpaid',
         'deposit_amount_received' => '0.00',
     ]);
+    $this->assertDatabaseCount('booking_edit_histories', 0);
 });
 
 test('booking creation rejects invalid status and overlong receipt or voucher numbers', function () {

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { CalendarDays, DollarSign, Users } from 'lucide-react';
+import { CalendarDays, DollarSign, History, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -11,6 +11,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { index as bookingsIndex } from '@/routes/bookings';
+import { index as bookingHistoryIndex } from '@/routes/booking-history';
 import { index as buffetPricesIndex } from '@/routes/buffet-prices';
 import { index as salespeopleIndex } from '@/routes/salespeople';
 
@@ -35,6 +36,14 @@ export function AppSidebar() {
                         <Link href={bookingsIndex()} prefetch>
                             <CalendarDays />
                             <span>Bookings</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Booking History">
+                        <Link href={bookingHistoryIndex()} prefetch>
+                            <History />
+                            <span>Booking History</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

@@ -10,6 +10,8 @@ Route::redirect('/', '/dashboard')->name('home');
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', [BookingController::class, 'index'])->name('dashboard');
     Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('booking-history', [BookingController::class, 'history'])
+        ->name('booking-history.index');
     Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::patch('bookings/{booking}', [BookingController::class, 'update'])
         ->name('bookings.update');

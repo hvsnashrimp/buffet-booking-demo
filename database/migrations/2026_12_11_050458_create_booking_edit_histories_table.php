@@ -13,6 +13,13 @@ return new class extends Migration
     {
         Schema::create('booking_edit_histories', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('booking_id')
+                ->constrained()
+                ->cascadeOnDelete();
+            $table->foreignId('edited_by_salesperson_id')
+                ->constrained('salespeople')
+                ->restrictOnDelete();
+            $table->json('changed_fields');
             $table->timestamps();
         });
     }

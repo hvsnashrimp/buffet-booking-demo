@@ -43,9 +43,9 @@ export default function BuffetPrices({ rates }: PageProps) {
                             className="rounded-xl border bg-card p-6 shadow-sm"
                         >
                             <Heading
-                                variant="small"
-                                title={categoryLabels[category]}
-                                description="Defaults are editable on each booking."
+                                /*variant="small"
+                                /*title={categoryLabels[category]}*/
+                                /*description="Defaults are editable on each booking."*/
                             />
 
                             <Form

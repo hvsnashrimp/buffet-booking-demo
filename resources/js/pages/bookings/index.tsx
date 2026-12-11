@@ -1629,65 +1629,27 @@ export default function Bookings({
                                                         Edit
                                                     </Button>
                                                 </div>
-                                                <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                                                <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                                                     <div>
                                                         <dt className="text-sm text-muted-foreground">
-                                                            Phone
+                                                            Payment status
                                                         </dt>
-                                                        <dd className="font-medium">
-                                                            {booking.phone}
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Customer category
-                                                        </dt>
-                                                        <dd className="font-medium">
+                                                        <dd className="font-medium capitalize">
                                                             {
-                                                                categoryLabels[
-                                                                    booking
-                                                                        .customer_category
-                                                                ]
+                                                                booking.payment_status
                                                             }
                                                         </dd>
                                                     </div>
                                                     <div>
                                                         <dt className="text-sm text-muted-foreground">
-                                                            Buffet date
+                                                            Total pax
                                                         </dt>
-                                                        <dd className="font-medium">
-                                                            {booking.buffet_date ??
-                                                                'Not set'}
+                                                        <dd className="font-semibold">
+                                                            {booking.adult_count +
+                                                                booking.children_count +
+                                                                booking.infant_count}
                                                         </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Table
-                                                        </dt>
-                                                        <dd className="font-medium">
-                                                            {booking.table_number ??
-                                                                'Not set'}
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Price category
-                                                        </dt>
-                                                        <dd className="font-medium">
-                                                            {booking.price_category ===
-                                                            null
-                                                                ? 'Not set'
-                                                                : priceCategoryLabels[
-                                                                      booking
-                                                                          .price_category
-                                                                  ]}
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Guests
-                                                        </dt>
-                                                        <dd className="font-medium">
+                                                        <dd className="text-sm text-muted-foreground">
                                                             {
                                                                 booking.adult_count
                                                             }{' '}
@@ -1704,9 +1666,18 @@ export default function Bookings({
                                                     </div>
                                                     <div>
                                                         <dt className="text-sm text-muted-foreground">
-                                                            Total
+                                                            Buffet date
                                                         </dt>
                                                         <dd className="font-medium">
+                                                            {booking.buffet_date ??
+                                                                'Not set'}
+                                                        </dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt className="text-sm text-muted-foreground">
+                                                            Total amount
+                                                        </dt>
+                                                        <dd className="text-lg font-semibold text-primary">
                                                             {booking.total_amount ===
                                                             null
                                                                 ? 'Price not recorded'
@@ -1715,126 +1686,6 @@ export default function Bookings({
                                                                   )}
                                                         </dd>
                                                     </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Adult price
-                                                        </dt>
-                                                        <dd className="font-medium">
-                                                            {booking.adult_price ===
-                                                            null
-                                                                ? 'Not recorded'
-                                                                : formatRinggit(
-                                                                      booking.adult_price,
-                                                                  )}
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Children price
-                                                        </dt>
-                                                        <dd className="font-medium">
-                                                            {booking.children_price ===
-                                                            null
-                                                                ? 'Not recorded'
-                                                                : formatRinggit(
-                                                                      booking.children_price,
-                                                                  )}
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Infant price
-                                                        </dt>
-                                                        <dd className="font-medium">
-                                                            {booking.infant_price ===
-                                                            null
-                                                                ? 'Not recorded'
-                                                                : formatRinggit(
-                                                                      booking.infant_price,
-                                                                  )}
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Payment status
-                                                        </dt>
-                                                        <dd className="font-medium capitalize">
-                                                            {
-                                                                booking.payment_status
-                                                            }
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Deposit received
-                                                        </dt>
-                                                        <dd className="font-medium">
-                                                            {formatRinggit(
-                                                                booking.deposit_amount_received,
-                                                            )}
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Balance received
-                                                        </dt>
-                                                        <dd className="font-medium">
-                                                            {formatRinggit(
-                                                                booking.balance_amount_received,
-                                                            )}
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Salesperson
-                                                        </dt>
-                                                        <dd className="font-medium">
-                                                            {
-                                                                booking
-                                                                    .salesperson
-                                                                    .name
-                                                            }
-                                                        </dd>
-                                                    </div>
-                                                    {booking.receipt_number !==
-                                                        null && (
-                                                        <div>
-                                                            <dt className="text-sm text-muted-foreground">
-                                                                Receipt No.
-                                                            </dt>
-                                                            <dd className="font-medium">
-                                                                {
-                                                                    booking.receipt_number
-                                                                }
-                                                            </dd>
-                                                        </div>
-                                                    )}
-                                                    {booking.voucher_number !==
-                                                        null && (
-                                                        <div>
-                                                            <dt className="text-sm text-muted-foreground">
-                                                                Voucher No.
-                                                            </dt>
-                                                            <dd className="font-medium">
-                                                                {
-                                                                    booking.voucher_number
-                                                                }
-                                                            </dd>
-                                                        </div>
-                                                    )}
-                                                    {booking.remarks !==
-                                                        null && (
-                                                        <div className="sm:col-span-2">
-                                                            <dt className="text-sm text-muted-foreground">
-                                                                Remarks
-                                                            </dt>
-                                                            <dd className="font-medium">
-                                                                {
-                                                                    booking.remarks
-                                                                }
-                                                            </dd>
-                                                        </div>
-                                                    )}
                                                 </dl>
                                             </section>
                                         )}

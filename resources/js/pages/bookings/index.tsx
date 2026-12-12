@@ -1544,10 +1544,7 @@ export default function Bookings({
                                 <DialogHeader className="pr-8 text-left">
                                     <DialogTitle>Delete booking?</DialogTitle>
                                     <DialogDescription>
-                                        This permanently deletes the booking for{' '}
-                                        {bookingPendingDeletion.customer_name}
-                                        and its edit history. This action cannot
-                                        be undone.
+                                        This action cannot be undone.
                                     </DialogDescription>
                                 </DialogHeader>
                                 <Form

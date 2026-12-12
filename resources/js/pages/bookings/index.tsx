@@ -1882,31 +1882,43 @@ export default function Bookings({
                                                         )}
                                                     </Badge>
                                                 </div>
+                                                <div
+                                                    className="mt-4 flex flex-wrap gap-2"
+                                                    role="group"
+                                                    aria-label="Guest counts"
+                                                >
+                                                    <Badge
+                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        variant="outline"
+                                                    >
+                                                        {booking.adult_count}{' '}
+                                                        {booking.adult_count ===
+                                                        1
+                                                            ? 'Adult'
+                                                            : 'Adults'}
+                                                    </Badge>
+                                                    <Badge
+                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        variant="outline"
+                                                    >
+                                                        {booking.children_count}{' '}
+                                                        {booking.children_count ===
+                                                        1
+                                                            ? 'Child'
+                                                            : 'Children'}
+                                                    </Badge>
+                                                    <Badge
+                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        variant="outline"
+                                                    >
+                                                        {booking.infant_count}{' '}
+                                                        {booking.infant_count ===
+                                                        1
+                                                            ? 'Infant'
+                                                            : 'Infants'}
+                                                    </Badge>
+                                                </div>
                                                 <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Total pax
-                                                        </dt>
-                                                        <dd className="font-semibold">
-                                                            {booking.adult_count +
-                                                                booking.children_count +
-                                                                booking.infant_count}
-                                                        </dd>
-                                                        <dd className="text-sm text-muted-foreground">
-                                                            {
-                                                                booking.adult_count
-                                                            }{' '}
-                                                            adults ·{' '}
-                                                            {
-                                                                booking.children_count
-                                                            }{' '}
-                                                            children ·{' '}
-                                                            {
-                                                                booking.infant_count
-                                                            }{' '}
-                                                            infants
-                                                        </dd>
-                                                    </div>
                                                     <div>
                                                         <dt className="text-sm text-muted-foreground">
                                                             Buffet date

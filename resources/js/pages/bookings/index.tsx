@@ -1834,45 +1834,55 @@ export default function Bookings({
                                                         </Button>
                                                     </div>
                                                 </div>
+                                                <div className="mt-4 flex flex-wrap items-center gap-3">
+                                                    <Badge
+                                                        className={`rounded-full px-4 py-2 text-sm ${
+                                                            getDisplayedPaymentStatus(
+                                                                booking,
+                                                            ) === 'paid'
+                                                                ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950'
+                                                                : ''
+                                                        }`}
+                                                        variant={
+                                                            getDisplayedPaymentStatus(
+                                                                booking,
+                                                            ) === 'paid'
+                                                                ? 'outline'
+                                                                : 'destructive'
+                                                        }
+                                                    >
+                                                        {getDisplayedPaymentStatus(
+                                                            booking,
+                                                        ) === 'paid'
+                                                            ? 'Paid'
+                                                            : 'Unpaid'}
+                                                    </Badge>
+                                                    <Badge
+                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        variant="outline"
+                                                    >
+                                                        Deposit{' '}
+                                                        <span className="opacity-60">
+                                                            |
+                                                        </span>
+                                                        {formatRinggit(
+                                                            booking.deposit_amount_received,
+                                                        )}
+                                                    </Badge>
+                                                    <Badge
+                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        variant="outline"
+                                                    >
+                                                        Balance{' '}
+                                                        <span className="opacity-60">
+                                                            |
+                                                        </span>
+                                                        {formatOutstandingBalance(
+                                                            booking,
+                                                        )}
+                                                    </Badge>
+                                                </div>
                                                 <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-                                                    <div className="sm:col-span-2">
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Payment
-                                                        </dt>
-                                                        <dd className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-                                                            <Badge
-                                                                variant={
-                                                                    getDisplayedPaymentStatus(
-                                                                        booking,
-                                                                    ) === 'paid'
-                                                                        ? 'secondary'
-                                                                        : 'destructive'
-                                                                }
-                                                            >
-                                                                {getDisplayedPaymentStatus(
-                                                                    booking,
-                                                                ) === 'paid'
-                                                                    ? 'Paid'
-                                                                    : 'Unpaid'}
-                                                            </Badge>
-                                                            <span className="text-sm">
-                                                                Deposit{' '}
-                                                                <span className="font-medium">
-                                                                    {formatRinggit(
-                                                                        booking.deposit_amount_received,
-                                                                    )}
-                                                                </span>
-                                                            </span>
-                                                            <span className="text-sm">
-                                                                Balance due{' '}
-                                                                <span className="font-medium">
-                                                                    {formatOutstandingBalance(
-                                                                        booking,
-                                                                    )}
-                                                                </span>
-                                                            </span>
-                                                        </dd>
-                                                    </div>
                                                     <div>
                                                         <dt className="text-sm text-muted-foreground">
                                                             Total pax

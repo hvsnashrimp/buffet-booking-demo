@@ -1551,10 +1551,9 @@ export default function Bookings({
                                     </DialogDescription>
                                 </DialogHeader>
                                 <Form
-                                    action={BookingController.destroy.url(
+                                    {...BookingController.destroy.form(
                                         bookingPendingDeletion.id,
                                     )}
-                                    method="delete"
                                     options={{ preserveScroll: true }}
                                     onSuccess={() => {
                                         setBookingPendingDeletion(null);

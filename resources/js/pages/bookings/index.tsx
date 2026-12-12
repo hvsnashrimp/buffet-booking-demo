@@ -4,6 +4,7 @@ import BookingController from '@/actions/App/Http/Controllers/BookingController'
 import SalespersonController from '@/actions/App/Http/Controllers/SalespersonController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -95,6 +96,39 @@ const formatRinggit = (amount: string | number) =>
         currency: 'MYR',
     }).format(Number(amount));
 
+function getOutstandingBalanceInCents(booking: Booking): number | null {
+    if (booking.total_amount === null) {
+        return null;
+    }
+
+    return Math.max(
+        0,
+        Math.round(Number(booking.total_amount) * 100) -
+            Math.round(Number(booking.deposit_amount_received) * 100) -
+            Math.round(Number(booking.balance_amount_received) * 100),
+    );
+}
+
+function getDisplayedPaymentStatus(
+    booking: Booking,
+): Booking['payment_status'] {
+    const outstandingBalanceInCents = getOutstandingBalanceInCents(booking);
+
+    if (outstandingBalanceInCents === null) {
+        return booking.payment_status;
+    }
+
+    return outstandingBalanceInCents === 0 ? 'paid' : 'unpaid';
+}
+
+function formatOutstandingBalance(booking: Booking): string {
+    const outstandingBalanceInCents = getOutstandingBalanceInCents(booking);
+
+    return outstandingBalanceInCents === null
+        ? 'Price not recorded'
+        : formatRinggit(outstandingBalanceInCents / 100);
+}
+
 const selectClassName =
     'h-9 w-full rounded-md border border-input bg-control px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/35';
 
@@ -148,7 +182,7 @@ export default function Bookings({
             buffetDateFilter === '' || booking.buffet_date === buffetDateFilter;
         const matchesPaymentStatus =
             paymentStatusFilter === '' ||
-            booking.payment_status === paymentStatusFilter;
+            getDisplayedPaymentStatus(booking) === paymentStatusFilter;
 
         return matchesGuestName && matchesBuffetDate && matchesPaymentStatus;
     });
@@ -1801,14 +1835,42 @@ export default function Bookings({
                                                     </div>
                                                 </div>
                                                 <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-                                                    <div>
+                                                    <div className="sm:col-span-2">
                                                         <dt className="text-sm text-muted-foreground">
-                                                            Payment status
+                                                            Payment
                                                         </dt>
-                                                        <dd className="font-medium capitalize">
-                                                            {
-                                                                booking.payment_status
-                                                            }
+                                                        <dd className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+                                                            <Badge
+                                                                variant={
+                                                                    getDisplayedPaymentStatus(
+                                                                        booking,
+                                                                    ) === 'paid'
+                                                                        ? 'secondary'
+                                                                        : 'destructive'
+                                                                }
+                                                            >
+                                                                {getDisplayedPaymentStatus(
+                                                                    booking,
+                                                                ) === 'paid'
+                                                                    ? 'Paid'
+                                                                    : 'Unpaid'}
+                                                            </Badge>
+                                                            <span className="text-sm">
+                                                                Deposit{' '}
+                                                                <span className="font-medium">
+                                                                    {formatRinggit(
+                                                                        booking.deposit_amount_received,
+                                                                    )}
+                                                                </span>
+                                                            </span>
+                                                            <span className="text-sm">
+                                                                Balance due{' '}
+                                                                <span className="font-medium">
+                                                                    {formatOutstandingBalance(
+                                                                        booking,
+                                                                    )}
+                                                                </span>
+                                                            </span>
                                                         </dd>
                                                     </div>
                                                     <div>

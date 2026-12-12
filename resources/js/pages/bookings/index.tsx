@@ -1840,7 +1840,7 @@ export default function Bookings({
                                                             getDisplayedPaymentStatus(
                                                                 booking,
                                                             ) === 'paid'
-                                                                ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950'
+                                                                ? 'border-emerald-300 bg-emerald-100 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
                                                                 : 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200'
                                                         }`}
                                                         variant="outline"

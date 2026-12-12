@@ -1858,7 +1858,7 @@ export default function Bookings({
                                                             : 'Unpaid'}
                                                     </Badge>
                                                     <Badge
-                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground"
                                                         variant="outline"
                                                     >
                                                         Deposit{' '}
@@ -1870,7 +1870,7 @@ export default function Bookings({
                                                         )}
                                                     </Badge>
                                                     <Badge
-                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground"
                                                         variant="outline"
                                                     >
                                                         Balance{' '}
@@ -1888,7 +1888,7 @@ export default function Bookings({
                                                     aria-label="Guest counts"
                                                 >
                                                     <Badge
-                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground"
                                                         variant="outline"
                                                     >
                                                         {booking.adult_count}{' '}
@@ -1898,7 +1898,7 @@ export default function Bookings({
                                                             : 'Adults'}
                                                     </Badge>
                                                     <Badge
-                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground"
                                                         variant="outline"
                                                     >
                                                         {booking.children_count}{' '}
@@ -1908,7 +1908,7 @@ export default function Bookings({
                                                             : 'Children'}
                                                     </Badge>
                                                     <Badge
-                                                        className="rounded-full px-4 py-2 text-sm"
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground"
                                                         variant="outline"
                                                     >
                                                         {booking.infant_count}{' '}

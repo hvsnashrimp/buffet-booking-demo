@@ -211,7 +211,7 @@ export default function Bookings({
         setIsEditingSelectedBooking(true);
     };
 
-    const bookingBeingEdited = isEditingSelectedBooking
+    const _bookingBeingEdited = isEditingSelectedBooking
         ? selectedBooking
         : null;
 

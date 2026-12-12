@@ -182,6 +182,17 @@ class BookingController extends Controller
         return to_route('bookings.index');
     }
 
+    public function destroy(Booking $booking): RedirectResponse
+    {
+        if (! $booking->delete()) {
+            throw new \RuntimeException('Booking could not be deleted.');
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Booking deleted.']);
+
+        return to_route('bookings.index');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateBooking($request);

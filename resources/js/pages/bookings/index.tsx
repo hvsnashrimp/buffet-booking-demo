@@ -128,6 +128,8 @@ export default function Bookings({
     );
     const [isEditingSelectedBooking, setIsEditingSelectedBooking] =
         useState(false);
+    const [bookingPendingDeletion, setBookingPendingDeletion] =
+        useState<Booking | null>(null);
 
     const calculatedTotalAmount =
         adultPrice !== '' && childrenPrice !== '' && infantPrice !== ''
@@ -1529,6 +1531,67 @@ export default function Bookings({
                             )}
                     </Dialog>
 
+                    <Dialog
+                        open={bookingPendingDeletion !== null}
+                        onOpenChange={(open) => {
+                            if (!open) {
+                                setBookingPendingDeletion(null);
+                            }
+                        }}
+                    >
+                        {bookingPendingDeletion !== null && (
+                            <DialogContent>
+                                <DialogHeader className="pr-8 text-left">
+                                    <DialogTitle>Delete booking?</DialogTitle>
+                                    <DialogDescription>
+                                        This permanently deletes the booking for{' '}
+                                        {bookingPendingDeletion.customer_name}
+                                        and its edit history. This action cannot
+                                        be undone.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <Form
+                                    action={BookingController.destroy.url(
+                                        bookingPendingDeletion.id,
+                                    )}
+                                    method="delete"
+                                    options={{ preserveScroll: true }}
+                                    onSuccess={() => {
+                                        setBookingPendingDeletion(null);
+                                        setSelectedBookingId(null);
+                                        setIsEditingSelectedBooking(false);
+                                        setCurrentBookingPage(1);
+                                    }}
+                                    className="flex justify-end gap-2"
+                                >
+                                    {({ processing }) => (
+                                        <>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                disabled={processing}
+                                                onClick={() =>
+                                                    setBookingPendingDeletion(
+                                                        null,
+                                                    )
+                                                }
+                                            >
+                                                Cancel
+                                            </Button>
+                                            <Button
+                                                type="submit"
+                                                variant="destructive"
+                                                disabled={processing}
+                                            >
+                                                Delete booking
+                                            </Button>
+                                        </>
+                                    )}
+                                </Form>
+                            </DialogContent>
+                        )}
+                    </Dialog>
+
                     <section className="space-y-4">
                         <Heading
                             variant="small"
@@ -1577,7 +1640,7 @@ export default function Bookings({
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="payment_status_filter">
-                                        Filter by payment 
+                                        Filter by payment
                                     </Label>
                                     <select
                                         id="payment_status_filter"
@@ -1718,15 +1781,28 @@ export default function Bookings({
                                                     <h4 className="font-semibold">
                                                         Booking details
                                                     </h4>
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        onClick={
-                                                            startSelectedBookingEdit
-                                                        }
-                                                    >
-                                                        Edit
-                                                    </Button>
+                                                    <div className="flex gap-2">
+                                                        <Button
+                                                            type="button"
+                                                            variant="destructive"
+                                                            onClick={() =>
+                                                                setBookingPendingDeletion(
+                                                                    booking,
+                                                                )
+                                                            }
+                                                        >
+                                                            Delete
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            onClick={
+                                                                startSelectedBookingEdit
+                                                            }
+                                                        >
+                                                            Edit
+                                                        </Button>
+                                                    </div>
                                                 </div>
                                                 <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                                                     <div>

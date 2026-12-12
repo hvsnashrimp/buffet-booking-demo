@@ -15,6 +15,8 @@ Route::middleware('auth')->group(function () {
     Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::patch('bookings/{booking}', [BookingController::class, 'update'])
         ->name('bookings.update');
+    Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])
+        ->name('bookings.destroy');
 
     Route::get('salespeople', [SalespersonController::class, 'index'])->name('salespeople.index');
     Route::post('salespeople', [SalespersonController::class, 'store'])->name('salespeople.store');

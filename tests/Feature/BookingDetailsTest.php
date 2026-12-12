@@ -208,6 +208,14 @@ test('users can edit a booking from the bookings list', function () {
             ->where('bookings.0.edited_by.id', $editor->id)
             ->where('bookings.0.edited_by.name', $editor->name),
         );
+
+    $this->delete(route('bookings.destroy', $booking))
+        ->assertRedirect(route('bookings.index'));
+
+    $this->assertDatabaseMissing('bookings', ['id' => $booking->id]);
+    $this->assertDatabaseMissing('booking_edit_histories', [
+        'booking_id' => $booking->id,
+    ]);
 });
 
 test('booking updates reject paid totals that do not match the booking value', function () {

@@ -202,7 +202,7 @@ test('users can edit a booking from the bookings list', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('bookings/index')
             ->where('bookings.0.customer_name', 'Updated Guest')
-            ->where('bookings.0.total_amount', '350')
+            ->where('bookings.0.total_amount', '350.00')
             ->where('bookings.0.receipt_number', 'RCT-1001')
             ->where('bookings.0.voucher_number', 'VCH-1002')
             ->where('bookings.0.edited_by.id', $editor->id)

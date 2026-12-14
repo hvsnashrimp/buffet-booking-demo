@@ -96,6 +96,18 @@ const formatRinggit = (amount: string | number) =>
         currency: 'MYR',
     }).format(Number(amount));
 
+function formatBuffetDate(date: string | null): string {
+    if (date === null) {
+        return 'Not set';
+    }
+
+    return new Intl.DateTimeFormat('en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: '2-digit',
+    }).format(new Date(`${date}T00:00:00`));
+}
+
 function getOutstandingBalanceInCents(booking: Booking): number | null {
     if (booking.total_amount === null) {
         return null;
@@ -1766,13 +1778,6 @@ export default function Bookings({
                                                     </h3>
                                                     <p className="mt-1 text-sm text-muted-foreground">
                                                         {
-                                                            categoryLabels[
-                                                                booking
-                                                                    .customer_category
-                                                            ]
-                                                        }{' '}
-                                                        ·{' '}
-                                                        {
                                                             booking.salesperson
                                                                 .name
                                                         }
@@ -1789,17 +1794,27 @@ export default function Bookings({
                                                         </p>
                                                     )}
                                                 </div>
-                                                <time
-                                                    dateTime={
-                                                        booking.buffet_date ??
-                                                        undefined
-                                                    }
-                                                    className="shrink-0 text-sm font-medium"
-                                                >
-                                                    Buffet:{' '}
-                                                    {booking.buffet_date ??
-                                                        'Not set'}
-                                                </time>
+                                                <div className="shrink-0 text-right">
+                                                    <time
+                                                        dateTime={
+                                                            booking.buffet_date ??
+                                                            undefined
+                                                        }
+                                                        className="text-sm font-medium"
+                                                    >
+                                                        {formatBuffetDate(
+                                                            booking.buffet_date,
+                                                        )}
+                                                    </time>
+                                                    <p className="mt-1 text-sm text-muted-foreground">
+                                                        {
+                                                            categoryLabels[
+                                                                booking
+                                                                    .customer_category
+                                                            ]
+                                                        }
+                                                    </p>
+                                                </div>
                                             </header>
                                         </button>
                                         {selectedBookingId === booking.id && (
@@ -1811,6 +1826,105 @@ export default function Bookings({
                                                     <h4 className="font-semibold">
                                                         Booking details
                                                     </h4>
+                                                </div>
+                                                <div
+                                                    className="mt-4 flex flex-wrap items-center gap-3"
+                                                    role="group"
+                                                    aria-label="Payment details"
+                                                >
+                                                    <Badge
+                                                        className={`rounded-full px-4 py-2 text-sm ${
+                                                            getDisplayedPaymentStatus(
+                                                                booking,
+                                                            ) === 'paid'
+                                                                ? 'border-emerald-300 bg-emerald-100 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
+                                                                : 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200'
+                                                        }`}
+                                                        variant="outline"
+                                                    >
+                                                        {getDisplayedPaymentStatus(
+                                                            booking,
+                                                        ) === 'paid'
+                                                            ? 'Paid'
+                                                            : 'Unpaid'}
+                                                    </Badge>
+                                                    <Badge
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
+                                                        variant="outline"
+                                                    >
+                                                        Deposit{' '}
+                                                        <span className="opacity-60">
+                                                            |
+                                                        </span>
+                                                        {formatRinggit(
+                                                            booking.deposit_amount_received,
+                                                        )}
+                                                    </Badge>
+                                                    <Badge
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
+                                                        variant="outline"
+                                                    >
+                                                        Balance{' '}
+                                                        <span className="opacity-60">
+                                                            |
+                                                        </span>
+                                                        {formatOutstandingBalance(
+                                                            booking,
+                                                        )}
+                                                    </Badge>
+                                                </div>
+                                                <div
+                                                    className="mt-3 flex flex-wrap gap-2"
+                                                    role="group"
+                                                    aria-label="Guest counts"
+                                                >
+                                                    <Badge
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
+                                                        variant="outline"
+                                                    >
+                                                        {booking.adult_count}{' '}
+                                                        {booking.adult_count ===
+                                                        1
+                                                            ? 'Adult'
+                                                            : 'Adults'}
+                                                    </Badge>
+                                                    <Badge
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
+                                                        variant="outline"
+                                                    >
+                                                        {booking.children_count}{' '}
+                                                        {booking.children_count ===
+                                                        1
+                                                            ? 'Child'
+                                                            : 'Children'}
+                                                    </Badge>
+                                                    <Badge
+                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
+                                                        variant="outline"
+                                                    >
+                                                        {booking.infant_count}{' '}
+                                                        {booking.infant_count ===
+                                                        1
+                                                            ? 'Infant'
+                                                            : 'Infants'}
+                                                    </Badge>
+                                                </div>
+                                                <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                                                    <dl>
+                                                        <div>
+                                                            <dt className="text-sm text-muted-foreground">
+                                                                Total amount
+                                                            </dt>
+                                                            <dd className="text-lg font-semibold text-primary">
+                                                                {booking.total_amount ===
+                                                                null
+                                                                    ? 'Price not recorded'
+                                                                    : formatRinggit(
+                                                                          booking.total_amount,
+                                                                      )}
+                                                            </dd>
+                                                        </div>
+                                                    </dl>
                                                     <div className="flex gap-2">
                                                         <Button
                                                             type="button"
@@ -1834,120 +1948,6 @@ export default function Bookings({
                                                         </Button>
                                                     </div>
                                                 </div>
-                                                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                                                    <div
-                                                        className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-card/40 p-3"
-                                                        role="group"
-                                                        aria-label="Payment details"
-                                                    >
-                                                        <Badge
-                                                            className={`rounded-full px-4 py-2 text-sm ${
-                                                                getDisplayedPaymentStatus(
-                                                                    booking,
-                                                                ) === 'paid'
-                                                                    ? 'border-emerald-300 bg-emerald-100 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
-                                                                    : 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200'
-                                                            }`}
-                                                            variant="outline"
-                                                        >
-                                                            {getDisplayedPaymentStatus(
-                                                                booking,
-                                                            ) === 'paid'
-                                                                ? 'Paid'
-                                                                : 'Unpaid'}
-                                                        </Badge>
-                                                        <Badge
-                                                            className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
-                                                            variant="outline"
-                                                        >
-                                                            Deposit{' '}
-                                                            <span className="opacity-60">
-                                                                |
-                                                            </span>
-                                                            {formatRinggit(
-                                                                booking.deposit_amount_received,
-                                                            )}
-                                                        </Badge>
-                                                        <Badge
-                                                            className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
-                                                            variant="outline"
-                                                        >
-                                                            Balance{' '}
-                                                            <span className="opacity-60">
-                                                                |
-                                                            </span>
-                                                            {formatOutstandingBalance(
-                                                                booking,
-                                                            )}
-                                                        </Badge>
-                                                    </div>
-                                                    <div
-                                                        className="flex flex-wrap content-start gap-2 rounded-xl border border-border/60 bg-card/40 p-3"
-                                                        role="group"
-                                                        aria-label="Guest counts"
-                                                    >
-                                                        <Badge
-                                                            className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
-                                                            variant="outline"
-                                                        >
-                                                            {
-                                                                booking.adult_count
-                                                            }{' '}
-                                                            {booking.adult_count ===
-                                                            1
-                                                                ? 'Adult'
-                                                                : 'Adults'}
-                                                        </Badge>
-                                                        <Badge
-                                                            className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
-                                                            variant="outline"
-                                                        >
-                                                            {
-                                                                booking.children_count
-                                                            }{' '}
-                                                            {booking.children_count ===
-                                                            1
-                                                                ? 'Child'
-                                                                : 'Children'}
-                                                        </Badge>
-                                                        <Badge
-                                                            className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
-                                                            variant="outline"
-                                                        >
-                                                            {
-                                                                booking.infant_count
-                                                            }{' '}
-                                                            {booking.infant_count ===
-                                                            1
-                                                                ? 'Infant'
-                                                                : 'Infants'}
-                                                        </Badge>
-                                                    </div>
-                                                </div>
-                                                <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Buffet date
-                                                        </dt>
-                                                        <dd className="font-medium">
-                                                            {booking.buffet_date ??
-                                                                'Not set'}
-                                                        </dd>
-                                                    </div>
-                                                    <div>
-                                                        <dt className="text-sm text-muted-foreground">
-                                                            Total amount
-                                                        </dt>
-                                                        <dd className="text-lg font-semibold text-primary">
-                                                            {booking.total_amount ===
-                                                            null
-                                                                ? 'Price not recorded'
-                                                                : formatRinggit(
-                                                                      booking.total_amount,
-                                                                  )}
-                                                        </dd>
-                                                    </div>
-                                                </dl>
                                             </section>
                                         )}
                                     </article>

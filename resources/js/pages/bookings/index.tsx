@@ -1781,18 +1781,21 @@ export default function Bookings({
                                                             booking.salesperson
                                                                 .name
                                                         }
+                                                        {booking.edited_by !==
+                                                            null && (
+                                                            <>
+                                                                <span className="mx-1.5 opacity-60">
+                                                                    |
+                                                                </span>
+                                                                Edited by{' '}
+                                                                {
+                                                                    booking
+                                                                        .edited_by
+                                                                        .name
+                                                                }
+                                                            </>
+                                                        )}
                                                     </p>
-                                                    {booking.edited_by !==
-                                                        null && (
-                                                        <p className="mt-1 text-xs text-muted-foreground">
-                                                            Edited by{' '}
-                                                            {
-                                                                booking
-                                                                    .edited_by
-                                                                    .name
-                                                            }
-                                                        </p>
-                                                    )}
                                                 </div>
                                                 <div className="shrink-0 text-right">
                                                     <time

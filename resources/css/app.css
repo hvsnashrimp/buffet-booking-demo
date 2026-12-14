@@ -145,3 +145,55 @@
         @apply bg-background text-foreground;
     }
 }
+
+.guest-list-print {
+    display: none;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .guest-list-print,
+    .guest-list-print * {
+        visibility: visible;
+    }
+
+    .guest-list-print {
+        position: absolute;
+        inset: 0;
+        display: block;
+        padding: 12mm;
+        color: #000;
+        background: #fff;
+        font-family: Arial, sans-serif;
+    }
+
+    .guest-list-print h1 {
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .guest-list-print p {
+        margin: 0.25rem 0;
+    }
+
+    .guest-list-print table {
+        width: 100%;
+        margin-top: 1rem;
+        border-collapse: collapse;
+    }
+
+    .guest-list-print th,
+    .guest-list-print td {
+        border: 1px solid #777;
+        padding: 0.4rem;
+        text-align: left;
+    }
+
+    .guest-list-print tr {
+        break-inside: avoid;
+    }
+}

@@ -1,5 +1,6 @@
 import { Form, Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { Printer } from 'lucide-react';
 import BookingController from '@/actions/App/Http/Controllers/BookingController';
 import SalespersonController from '@/actions/App/Http/Controllers/SalespersonController';
 import Heading from '@/components/heading';
@@ -206,6 +207,17 @@ export default function Bookings({
 
         return matchesGuestName && matchesBuffetDate && matchesPaymentStatus;
     });
+    const printableBookings = bookings.filter(
+        (booking) => booking.buffet_date === buffetDateFilter,
+    );
+    const printableGuestCount = printableBookings.reduce(
+        (total, booking) =>
+            total +
+            booking.adult_count +
+            booking.children_count +
+            booking.infant_count,
+        0,
+    );
     const bookingsPerPage = 10;
     const totalBookingPages = Math.ceil(
         filteredBookings.length / bookingsPerPage,
@@ -1738,25 +1750,39 @@ export default function Bookings({
                                     </select>
                                 </div>
                             </div>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => {
-                                    setGuestNameSearch('');
-                                    setBuffetDateFilter('');
-                                    setPaymentStatusFilter('');
-                                    setCurrentBookingPage(1);
-                                    setSelectedBookingId(null);
-                                    setIsEditingSelectedBooking(false);
-                                }}
-                                disabled={
-                                    guestNameSearch === '' &&
-                                    buffetDateFilter === '' &&
-                                    paymentStatusFilter === ''
-                                }
-                            >
-                                Clear filters
-                            </Button>
+                            <div className="flex flex-wrap gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => window.print()}
+                                    disabled={
+                                        buffetDateFilter === '' ||
+                                        printableBookings.length === 0
+                                    }
+                                >
+                                    <Printer />
+                                    Print guest list
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => {
+                                        setGuestNameSearch('');
+                                        setBuffetDateFilter('');
+                                        setPaymentStatusFilter('');
+                                        setCurrentBookingPage(1);
+                                        setSelectedBookingId(null);
+                                        setIsEditingSelectedBooking(false);
+                                    }}
+                                    disabled={
+                                        guestNameSearch === '' &&
+                                        buffetDateFilter === '' &&
+                                        paymentStatusFilter === ''
+                                    }
+                                >
+                                    Clear filters
+                                </Button>
+                            </div>
                         </div>
 
                         {bookings.length === 0 ? (
@@ -2067,6 +2093,50 @@ export default function Bookings({
                     </section>
                 </div>
             </main>
+
+            <section
+                className="guest-list-print"
+                aria-label="Buffet guest list"
+            >
+                <h1>Buffet Guest List</h1>
+                <p>Buffet date: {formatBuffetDate(buffetDateFilter || null)}</p>
+                <p>
+                    {printableBookings.length} bookings · {printableGuestCount}{' '}
+                    guests
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Guest name</th>
+                            <th>Phone</th>
+                            <th>Table</th>
+                            <th>Adults</th>
+                            <th>Children</th>
+                            <th>Infants</th>
+                            <th>Total guests</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {printableBookings.map((booking, index) => (
+                            <tr key={booking.id}>
+                                <td>{index + 1}</td>
+                                <td>{booking.customer_name}</td>
+                                <td>{booking.phone}</td>
+                                <td>{booking.table_number || '-'}</td>
+                                <td>{booking.adult_count}</td>
+                                <td>{booking.children_count}</td>
+                                <td>{booking.infant_count}</td>
+                                <td>
+                                    {booking.adult_count +
+                                        booking.children_count +
+                                        booking.infant_count}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </section>
         </>
     );
 }

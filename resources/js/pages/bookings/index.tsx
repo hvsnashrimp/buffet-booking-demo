@@ -96,6 +96,14 @@ const formatRinggit = (amount: string | number) =>
         currency: 'MYR',
     }).format(Number(amount));
 
+function capitalizeNameParts(name: string): string {
+    return name.replace(
+        /(^|[^\p{L}])(\p{L})/gu,
+        (_match, separator: string, letter: string) =>
+            `${separator}${letter.toUpperCase()}`,
+    );
+}
+
 function formatBuffetDate(date: string | null): string {
     if (date === null) {
         return 'Not set';
@@ -424,6 +432,14 @@ export default function Bookings({
                                                     required
                                                     maxLength={255}
                                                     autoComplete="organization"
+                                                    onBlur={(event) => {
+                                                        event.currentTarget.value =
+                                                            capitalizeNameParts(
+                                                                event
+                                                                    .currentTarget
+                                                                    .value,
+                                                            );
+                                                    }}
                                                 />
                                                 <InputError
                                                     message={
@@ -1002,6 +1018,16 @@ export default function Bookings({
                                                                 }
                                                                 maxLength={255}
                                                                 required
+                                                                onBlur={(
+                                                                    event,
+                                                                ) => {
+                                                                    event.currentTarget.value =
+                                                                        capitalizeNameParts(
+                                                                            event
+                                                                                .currentTarget
+                                                                                .value,
+                                                                        );
+                                                                }}
                                                             />
                                                             <InputError
                                                                 message={
@@ -1882,34 +1908,52 @@ export default function Bookings({
                                                     aria-label="Guest counts"
                                                 >
                                                     <Badge
-                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
+                                                        className="gap-2.5 rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
                                                         variant="outline"
                                                     >
-                                                        {booking.adult_count}{' '}
-                                                        {booking.adult_count ===
-                                                        1
-                                                            ? 'Adult'
-                                                            : 'Adults'}
+                                                        <span>
+                                                            {
+                                                                booking.adult_count
+                                                            }
+                                                        </span>
+                                                        <span>
+                                                            {booking.adult_count ===
+                                                            1
+                                                                ? 'Adult'
+                                                                : 'Adults'}
+                                                        </span>
                                                     </Badge>
                                                     <Badge
-                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
+                                                        className="gap-2.5 rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
                                                         variant="outline"
                                                     >
-                                                        {booking.children_count}{' '}
-                                                        {booking.children_count ===
-                                                        1
-                                                            ? 'Child'
-                                                            : 'Children'}
+                                                        <span>
+                                                            {
+                                                                booking.children_count
+                                                            }
+                                                        </span>
+                                                        <span>
+                                                            {booking.children_count ===
+                                                            1
+                                                                ? 'Child'
+                                                                : 'Children'}
+                                                        </span>
                                                     </Badge>
                                                     <Badge
-                                                        className="rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
+                                                        className="gap-2.5 rounded-full border-border/70 bg-card px-4 py-2 text-sm text-foreground shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]"
                                                         variant="outline"
                                                     >
-                                                        {booking.infant_count}{' '}
-                                                        {booking.infant_count ===
-                                                        1
-                                                            ? 'Infant'
-                                                            : 'Infants'}
+                                                        <span>
+                                                            {
+                                                                booking.infant_count
+                                                            }
+                                                        </span>
+                                                        <span>
+                                                            {booking.infant_count ===
+                                                            1
+                                                                ? 'Infant'
+                                                                : 'Infants'}
+                                                        </span>
                                                     </Badge>
                                                 </div>
                                                 <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

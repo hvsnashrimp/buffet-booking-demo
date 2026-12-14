@@ -21,7 +21,7 @@ test('authenticated users can create a booking with salesperson-selected price c
             'payment_status' => 'unpaid',
             'deposit_amount_received' => '0.00',
             'balance_amount_received' => '0.00',
-            'customer_name' => 'Example Customer',
+            'customer_name' => 'example customer',
             'customer_category' => 'government',
             'price_category' => 'early_bird',
             'phone' => '+60 12-345 6789',
@@ -39,6 +39,7 @@ test('authenticated users can create a booking with salesperson-selected price c
     $booking = Booking::query()->sole();
 
     expect($booking->buffet_date->toDateString())->toBe($buffetDate)
+        ->and($booking->customer_name)->toBe('Example Customer')
         ->and($booking->salesperson_id)->toBe($salesperson->id)
         ->and($booking->customer_category)->toBe('government')
         ->and($booking->price_category)->toBe('early_bird')

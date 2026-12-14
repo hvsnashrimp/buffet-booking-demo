@@ -266,6 +266,9 @@ class BookingController extends Controller
             'voucher_number' => ['nullable', 'string', 'max:100'],
             'remarks' => ['nullable', 'string', 'max:5000'],
         ]);
+        $validated['customer_name'] = $this->capitalizeNameParts(
+            trim($validated['customer_name']),
+        );
 
         if ($validated['adult_count'] + $validated['children_count'] + $validated['infant_count'] < 1) {
             throw ValidationException::withMessages([
@@ -293,6 +296,21 @@ class BookingController extends Controller
         $validated['balance_amount_received'] ??= '0.00';
 
         return $validated;
+    }
+
+    private function capitalizeNameParts(string $name): string
+    {
+        $capitalizedName = preg_replace_callback(
+            '/(^|[^\p{L}])(\p{L})/u',
+            static fn (array $matches): string => $matches[1].mb_strtoupper($matches[2]),
+            $name,
+        );
+
+        if ($capitalizedName === null) {
+            throw new \RuntimeException('Guest name could not be formatted.');
+        }
+
+        return $capitalizedName;
     }
 
     private function calculateTotalAmountInCents(

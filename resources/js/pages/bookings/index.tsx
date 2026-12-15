@@ -2101,60 +2101,198 @@ export default function Bookings({
                 .guest-list-print th { font-weight: 700; }
                 .guest-list-print h2 { font-size: 12pt; font-weight: 700; margin: 14px 0 4px; }
                 .guest-list-print .print-summary { font-size: 10pt; line-height: 1.5; }
-                @media print {
-                    @page { size: A4 landscape; margin: 10mm; }
-                    .guest-list-print { font-family: Arial, Helvetica, sans-serif !important; font-size: 9pt; print-color-adjust: economy; }
-                    .guest-list-print table { table-layout: auto; }
-                    .guest-list-print thead { display: table-header-group; }
-                    .guest-list-print tr { break-inside: avoid; page-break-inside: avoid; }
-                    .guest-list-print h2 { break-after: avoid; }
-                }
+               @media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .guest-list-print {
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 9pt;
+        print-color-adjust: economy;
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .guest-list-print table {
+        table-layout: auto;
+    }
+
+    .guest-list-print thead {
+        display: table-header-group;
+    }
+
+    .guest-list-print tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .guest-list-print h2 {
+        break-after: avoid;
+    }
+
+    .guest-list-print > div {
+        break-inside: auto;
+        page-break-inside: auto;
+    }
+}
             `}</style>
-            <section className="guest-list-print" aria-label="Buffet guest list">
+            <section
+                className="guest-list-print"
+                aria-label="Buffet guest list"
+            >
                 <div className="print-summary">
-                    <div><strong>DATE:</strong> {formatBuffetDate(buffetDateFilter || null)}</div>
-                    <div><strong>DAY:</strong> {buffetDateFilter ? new Date(`${buffetDateFilter}T00:00:00`).toLocaleDateString('en-MY', { weekday: 'long' }).toUpperCase() : '-'}</div>
-                    <div><strong>GRAND TOTAL:</strong> {printableGuestCount}</div>
+                    <div>
+                        <strong>DATE:</strong>{' '}
+                        {formatBuffetDate(buffetDateFilter || null)}
+                    </div>
+                    <div>
+                        <strong>DAY:</strong>{' '}
+                        {buffetDateFilter
+                            ? new Date(`${buffetDateFilter}T00:00:00`)
+                                  .toLocaleDateString('en-MY', {
+                                      weekday: 'long',
+                                  })
+                                  .toUpperCase()
+                            : '-'}
+                    </div>
+                    <div>
+                        <strong>GRAND TOTAL:</strong> {printableGuestCount}
+                    </div>
                 </div>
-                {(['PAID', 'UNPAID', 'ENT', 'SEMINAR'] as const).map((section) => {
-                    const rows = printableBookings.filter((booking) => {
-                        if (section === 'ENT') return booking.price_category === 'entertainment';
-                        if (section === 'SEMINAR') return booking.price_category === 'seminar';
-                        if (booking.price_category === 'entertainment' || booking.price_category === 'seminar') return false;
-                        return getDisplayedPaymentStatus(booking) === section.toLowerCase();
-                    });
-                    const sum = (key: 'adult_count' | 'children_count' | 'infant_count') => rows.reduce((total, booking) => total + booking[key], 0);
-                    return (
-                        <div key={section}>
-                            <h2>{section}</h2>
-                            <table>
-                                <thead><tr>
-                                    <th>GUEST NAME</th><th>ADULT</th><th>CHILDREN</th><th>INFANT</th>
-                                    <th>PAYMENT STATUS</th><th>OR NO</th><th>DEPOSIT</th><th>BALANCE</th>
-                                    <th>FULL PAYMENT</th><th>TABLE NO</th><th>PIC</th>
-                                </tr></thead>
-                                <tbody>
-                                    {rows.map((booking) => (
-                                        <tr key={booking.id}>
-                                            <td>{booking.customer_name}</td>
-                                            <td>{booking.adult_count || ''}</td>
-                                            <td>{booking.children_count || ''}</td>
-                                            <td>{booking.infant_count || ''}</td>
-                                            <td>{getDisplayedPaymentStatus(booking).toUpperCase()}</td>
-                                            <td>{booking.receipt_number || ''}</td>
-                                            <td>{Number(booking.deposit_amount_received) || ''}</td>
-                                            <td>{Number(booking.balance_amount_received) || ''}</td>
-                                            <td>{getDisplayedPaymentStatus(booking) === 'paid' ? (Number(booking.deposit_amount_received || 0) + Number(booking.balance_amount_received || 0) || '') : ''}</td>
-                                            <td>{booking.table_number || ''}</td>
-                                            <td>{booking.salesperson?.name || ''}</td>
+                {(['PAID', 'UNPAID', 'ENT', 'SEMINAR'] as const).map(
+                    (section) => {
+                        const rows = printableBookings.filter((booking) => {
+                            if (section === 'ENT')
+                                return (
+                                    booking.price_category === 'entertainment'
+                                );
+                            if (section === 'SEMINAR')
+                                return booking.price_category === 'seminar';
+                            if (
+                                booking.price_category === 'entertainment' ||
+                                booking.price_category === 'seminar'
+                            )
+                                return false;
+                            return (
+                                getDisplayedPaymentStatus(booking) ===
+                                section.toLowerCase()
+                            );
+                        });
+                        const sum = (
+                            key:
+                                | 'adult_count'
+                                | 'children_count'
+                                | 'infant_count',
+                        ) =>
+                            rows.reduce(
+                                (total, booking) => total + booking[key],
+                                0,
+                            );
+                        return (
+                            <div key={section}>
+                                <h2>{section}</h2>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>GUEST NAME</th>
+                                            <th>ADULT</th>
+                                            <th>CHILDREN</th>
+                                            <th>INFANT</th>
+                                            <th>PAYMENT STATUS</th>
+                                            <th>OR NO</th>
+                                            <th>DEPOSIT</th>
+                                            <th>BALANCE</th>
+                                            <th>FULL PAYMENT</th>
+                                            <th>TABLE NO</th>
+                                            <th>PIC</th>
                                         </tr>
-                                    ))}
-                                    <tr><th>TOTAL</th><th>{sum('adult_count')}</th><th>{sum('children_count')}</th><th>{sum('infant_count')}</th><th colSpan={7}>{sum('adult_count') + sum('children_count') + sum('infant_count')} GUESTS</th></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    );
-                })}
+                                    </thead>
+                                    <tbody>
+                                        {rows.map((booking) => (
+                                            <tr key={booking.id}>
+                                                <td>{booking.customer_name}</td>
+                                                <td>
+                                                    {booking.adult_count || ''}
+                                                </td>
+                                                <td>
+                                                    {booking.children_count ||
+                                                        ''}
+                                                </td>
+                                                <td>
+                                                    {booking.infant_count || ''}
+                                                </td>
+                                                <td>
+                                                    {getDisplayedPaymentStatus(
+                                                        booking,
+                                                    ).toUpperCase()}
+                                                </td>
+                                                <td>
+                                                    {booking.receipt_number ||
+                                                        ''}
+                                                </td>
+                                                <td>
+                                                    {Number(
+                                                        booking.deposit_amount_received,
+                                                    ) || ''}
+                                                </td>
+                                                <td>
+                                                    {Number(
+                                                        booking.balance_amount_received,
+                                                    ) || ''}
+                                                </td>
+                                                <td>
+                                                    {getDisplayedPaymentStatus(
+                                                        booking,
+                                                    ) === 'paid'
+                                                        ? Number(
+                                                              booking.deposit_amount_received ||
+                                                                  0,
+                                                          ) +
+                                                              Number(
+                                                                  booking.balance_amount_received ||
+                                                                      0,
+                                                              ) || ''
+                                                        : ''}
+                                                </td>
+                                                <td>
+                                                    {booking.table_number || ''}
+                                                </td>
+                                                <td>
+                                                    {booking.salesperson
+                                                        ?.name || ''}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        <tr>
+                                            <th>TOTAL</th>
+                                            <th>{sum('adult_count')}</th>
+                                            <th>{sum('children_count')}</th>
+                                            <th>{sum('infant_count')}</th>
+                                            <th colSpan={7}>
+                                                {sum('adult_count') +
+                                                    sum('children_count') +
+                                                    sum('infant_count')}{' '}
+                                                GUESTS
+                                            </th>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        );
+                    },
+                )}
             </section>
         </>
     );

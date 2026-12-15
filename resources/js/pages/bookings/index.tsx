@@ -2102,51 +2102,46 @@ export default function Bookings({
                 .guest-list-print h2 { font-size: 12pt; font-weight: 700; margin: 14px 0 4px; }
                 .guest-list-print .print-summary { font-size: 10pt; line-height: 1.5; }
                @media print {
-    @page {
-        size: A4 landscape;
-        margin: 10mm;
-    }
+        @page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
 
-    body {
-        margin: 0 !important;
-        padding: 0 !important;
-    }
+        body * {
+            visibility: hidden !important;
+        }
 
-    .guest-list-print {
-        font-family: Arial, Helvetica, sans-serif !important;
-        font-size: 9pt;
-        print-color-adjust: economy;
-        display: block !important;
-        width: 100% !important;
-        height: auto !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: visible !important;
-    }
+        .guest-list-print,
+        .guest-list-print * {
+            visibility: visible !important;
+        }
 
-    .guest-list-print table {
-        table-layout: auto;
-    }
+        .guest-list-print {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-size: 9pt;
+        }
 
-    .guest-list-print thead {
-        display: table-header-group;
-    }
+        .guest-list-print thead {
+            display: table-header-group;
+        }
 
-    .guest-list-print tr {
-        break-inside: avoid;
-        page-break-inside: avoid;
-    }
+        .guest-list-print tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
 
-    .guest-list-print h2 {
-        break-after: avoid;
+        .guest-list-print h2 {
+            break-after: avoid;
+        }
     }
-
-    .guest-list-print > div {
-        break-inside: auto;
-        page-break-inside: auto;
-    }
-}
             `}</style>
             <section
                 className="guest-list-print"

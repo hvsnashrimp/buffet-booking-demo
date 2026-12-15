@@ -2280,12 +2280,20 @@ export default function Bookings({
                                             <th>{sum('adult_count')}</th>
                                             <th>{sum('children_count')}</th>
                                             <th>{sum('infant_count')}</th>
-                                            <th colSpan={7}>
+                                            <th colSpan={7}> </th>
+                                        </tr>
+
+                                        <tr>
+                                            <th
+                                                colSpan={4}
+                                                style={{ textAlign: 'center' }}
+                                            >
+                                                TOTAL GUESTS:{''}
                                                 {sum('adult_count') +
                                                     sum('children_count') +
-                                                    sum('infant_count')}{' '}
-                                                GUESTS
+                                                    sum('infant_count')}
                                             </th>
+                                            <th colSpan={7}></th>
                                         </tr>
                                     </tbody>
                                 </table>

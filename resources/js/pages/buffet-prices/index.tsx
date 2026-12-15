@@ -33,7 +33,6 @@ export default function BuffetPrices({ rates }: PageProps) {
             <main className="space-y-8 p-4 md:p-8">
                 <Heading
                     title="Buffet Prices"
-                    description="Set the default adult and children prices for fixed price categories. Updating these defaults will not change existing bookings."
                 />
 
                 <div className="grid gap-5 lg:grid-cols-3">

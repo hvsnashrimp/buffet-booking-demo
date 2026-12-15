@@ -317,7 +317,7 @@ export default function Bookings({
         <>
             <Head title="Bookings" />
 
-            <main className="grid gap-8 p-4 md:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] lg:items-start">
+            <main className="booking-screen grid gap-8 p-4 md:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] lg:items-start">
                 <div className="space-y-8">
                     <section className="rounded-xl border bg-card p-6 shadow-sm">
                         <Heading variant="small" title="Salesperson" />
@@ -2102,46 +2102,62 @@ export default function Bookings({
                 .guest-list-print h2 { font-size: 12pt; font-weight: 700; margin: 14px 0 4px; }
                 .guest-list-print .print-summary { font-size: 10pt; line-height: 1.5; }
                @media print {
-        @page {
-            size: A4 landscape;
-            margin: 10mm;
-        }
-
-        body * {
-            visibility: hidden !important;
-        }
-
-        .guest-list-print,
-        .guest-list-print * {
-            visibility: visible !important;
-        }
-
-        .guest-list-print {
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100% !important;
-            height: auto !important;
-            min-height: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            font-family: Arial, Helvetica, sans-serif !important;
-            font-size: 9pt;
-        }
-
-        .guest-list-print thead {
-            display: table-header-group;
-        }
-
-        .guest-list-print tr {
-            break-inside: avoid;
-            page-break-inside: avoid;
-        }
-
-        .guest-list-print h2 {
-            break-after: avoid;
-        }
+    @page {
+        size: A4 landscape;
+        margin: 25mm;
     }
+
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .booking-screen {
+    display: none !important;
+    }
+
+    body > #app > * {
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .guest-list-print {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 9pt;
+        color: black !important;
+    }
+
+    .guest-list-print table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+    }
+
+    .guest-list-print thead {
+        display: table-header-group;
+    }
+
+    .guest-list-print tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .guest-list-print h2 {
+        break-after: avoid;
+    }
+}
             `}</style>
             <section
                 className="guest-list-print"

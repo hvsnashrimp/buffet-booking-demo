@@ -5,7 +5,7 @@ use App\Http\Controllers\BuffetPriceRateController;
 use App\Http\Controllers\SalespersonController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard')->name('home');
+Route::redirect('/', '/bookings')->name('home');
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', [BookingController::class, 'index'])->name('dashboard');

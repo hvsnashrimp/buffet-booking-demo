@@ -2104,7 +2104,10 @@ export default function Bookings({
                @media print {
     @page {
         size: A4 landscape;
-        margin: 25mm;
+        margin-top: 10mm;
+        margin-bottom: 25mm;
+        margin-left: 25mm;
+        margin-right: 25mm;
     }
 
     body {

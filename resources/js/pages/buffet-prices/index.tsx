@@ -31,9 +31,7 @@ export default function BuffetPrices({ rates }: PageProps) {
             <Head title="Buffet Prices" />
 
             <main className="space-y-8 p-4 md:p-8">
-                <Heading
-                    title="Buffet Prices"
-                />
+                <Heading title="Buffet Prices" />
 
                 <div className="grid gap-5 lg:grid-cols-3">
                     {priceCategories.map((category) => (

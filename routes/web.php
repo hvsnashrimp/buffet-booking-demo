@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/bookings')->name('home'); // Redirect the root URL to the bookings page
 
+
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', [BookingController::class, 'index'])->name('dashboard');
     Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
